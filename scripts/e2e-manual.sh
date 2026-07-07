@@ -12,8 +12,8 @@ pnpm build:manual
 PW_HEADLESS=new pnpm exec playwright test --config=playwright.manual.config.ts
 status=$?
 
-echo "→ restaurando build-flags.json (meta) e recompilando…"
-git checkout lib/domain/build-flags.json
+echo "→ restaurando flags/tema (meta) e recompilando…"
+git checkout lib/domain/build-flags.json lib/presentation/theme.css
 pnpm build >/dev/null 2>&1 || true
 
 exit $status

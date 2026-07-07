@@ -108,6 +108,44 @@ export const themes: Record<string, Theme> = {
   },
 };
 
+// Punchy — identidade do build genérico. Base neutra-quente (charcoal/off-white,
+// séria e boa pra sessão longa) com um accent laranja-queimado que "soca" nos
+// CTAs (o punch do nome). Semânticas separadas: âmbar aviso, rosa-carmim erro
+// (bem longe do laranja pra não confundir).
+themes.punchy = {
+  name: 'Punchy',
+  colors: {
+    bg: '#faf8f5',
+    surface: '#ffffff',
+    surface2: '#f1ece6',
+    border: '#e3dbd2',
+    accent: '#c43e17',
+    accent2: '#9f3212',
+    warn: '#b26a00',
+    danger: '#c11d51',
+    text: '#1b1815',
+    textDim: '#57514b',
+    textDimmer: '#8b837a',
+  },
+  darkColors: {
+    bg: '#15110d',
+    surface: '#1f1913',
+    surface2: '#29221b',
+    border: '#3a3128',
+    accent: '#ff6a3d',
+    accent2: '#e85325',
+    warn: '#e0a030',
+    danger: '#f05680',
+    text: '#f3ede6',
+    textDim: '#bab0a5',
+    textDimmer: '#867c71',
+  },
+  fonts: {
+    mono: "'Space Mono', monospace",
+    sans: "'Figtree', sans-serif",
+  },
+};
+
 // Alias retrocompatível: builds/configs antigas que usam THEME='meta'
 // continuam resolvendo para a paleta insi (rebrand de marca, mesma identidade).
 themes.meta = themes.insi;

@@ -16,7 +16,6 @@ export function generateCSSVariables(theme: Theme = getTheme()): string {
   
   // Dark mode variables (if available)
   if (theme.darkColors) {
-    vars.push('');
     Object.entries(theme.darkColors).forEach(([key, value]) => {
       const cssVar = `--dark-${key.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
       vars.push(`${cssVar}: ${value};`);

@@ -19,12 +19,18 @@ const permissions = Array.from(new Set([
 
 const hostPermissions = activeManifest.hostPermissions;
 
+// Injeta as vars do THEME ativo ENTRE os marcadores THEME:START/END do
+// theme.css. Idempotente (dá pra reinjetar a cada build, ao contrário do
+// placeholder one-shot antigo que era consumido e travava o tema em insi).
 function injectThemeCSS() {
   const themeCSSPath = resolve(__dirname, 'lib/presentation/theme.css');
-  let themeCSS = readFileSync(themeCSSPath, 'utf-8');
+  const themeCSS = readFileSync(themeCSSPath, 'utf-8');
   const cssVars = generateCSSVariables();
-  themeCSS = themeCSS.replace('/* CSS variables will be injected here by the build process */', cssVars);
-  writeFileSync(themeCSSPath, themeCSS);
+  const marker = /(\/\* THEME:START \*\/)[\s\S]*?(\/\* THEME:END \*\/)/;
+  if (!marker.test(themeCSS)) {
+    throw new Error('[theme] marcadores THEME:START/END não encontrados em theme.css');
+  }
+  writeFileSync(themeCSSPath, themeCSS.replace(marker, `$1\n  ${cssVars}\n  $2`));
 }
 
 injectThemeCSS();

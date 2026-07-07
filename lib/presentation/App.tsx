@@ -65,9 +65,9 @@ export function App() {
       <div className="token-status-row">
         {ENABLE_SENIOR_INTEGRATION && <TokenStatus hasToken={!detecting} loading={detecting} statusText="" hasAuth={hasAuth} loginUrl={company.loginUrl} companyLabel={company.name} />}
         {!ENABLE_SENIOR_INTEGRATION && detecting && <div className="token-status loading">Detectando batimentos...</div>}
-        {settings.insiXReminder && <InsiXDoneHint />}
+        {ENABLE_SENIOR_INTEGRATION && settings.insiXReminder && <InsiXDoneHint />}
       </div>
-      {settings.insiXReminder && <InsiXBanner />}
+      {ENABLE_SENIOR_INTEGRATION && settings.insiXReminder && <InsiXBanner />}
       <div className="cards-grid">
         {PUNCH_SLOTS.map(slot => {
           const display = getDisplayTime(punchState, slot);
