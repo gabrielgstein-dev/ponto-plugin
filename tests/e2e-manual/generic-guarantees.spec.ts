@@ -48,8 +48,9 @@ test('popup não mostra conexão Senior nem aba Timesheet', async () => {
   expect(body).not.toMatch(/Conecte-se ao|Desconectado/i)
   expect(body).toMatch(/HIST[ÓO]RICO/i)
   expect(body).not.toMatch(/TIMESHEET/i)
-  // sem branding/feature da Insi vazando no genérico
+  // sem features da Insi vazando no genérico (InsiX e Paytrack são da Insi)
   expect(body).not.toMatch(/INSI X/i)
+  expect(body).not.toMatch(/PAYTRACK/i)
   // botão de ponto manual presente
   expect(await page.locator('button', { hasText: 'Bater Ponto' }).count()).toBe(1)
   await page.close()

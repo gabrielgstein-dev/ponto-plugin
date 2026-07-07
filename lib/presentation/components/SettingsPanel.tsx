@@ -65,16 +65,18 @@ export function SettingsPanel({ settings, onChange, onClear }: SettingsPanelProp
             onChange={e => onChange({ weekdaysOnly: e.target.checked })}
           />
         </div>
-        <div className="setting-row">
-          <label htmlFor="paytrack-reminder">Lembrete Paytrack</label>
-          <input
-            id="paytrack-reminder"
-            type="checkbox"
-            className="setting-checkbox"
-            checked={settings.paytrackReminder}
-            onChange={e => onChange({ paytrackReminder: e.target.checked })}
-          />
-        </div>
+        {ENABLE_SENIOR_INTEGRATION && (
+          <div className="setting-row">
+            <label htmlFor="paytrack-reminder">Lembrete Paytrack</label>
+            <input
+              id="paytrack-reminder"
+              type="checkbox"
+              className="setting-checkbox"
+              checked={settings.paytrackReminder}
+              onChange={e => onChange({ paytrackReminder: e.target.checked })}
+            />
+          </div>
+        )}
         {ENABLE_SENIOR_INTEGRATION && (
           <div className="setting-row">
             <label htmlFor="insi-x-reminder">Lembrete Insi X</label>

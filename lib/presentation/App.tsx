@@ -91,7 +91,7 @@ export function App() {
       <NextAction label={nextSlot ? LABELS[nextSlot] : ''} countdown={countdown} visible={!!nextSlot && !!countdown} />
       {ENABLE_SENIOR_PUNCH_BUTTON && <PunchButton onClick={doPunch} loading={punching} disabled={!!punchState.saida} />}
       {ENABLE_MANUAL_PUNCH && <PunchButton onClick={doManualPunch} loading={manualPunching} disabled={!!punchState.saida} />}
-      {settings.paytrackReminder && <PaytrackBanner />}
+      {ENABLE_SENIOR_INTEGRATION && settings.paytrackReminder && <PaytrackBanner />}
       <HourBankBanner balance={balance} estimatedExit={getDisplayTime(punchState, 'saida')} />
       {ENABLE_MANUAL_PUNCH && <PunchHistory showSeedButton />}
       <SettingsButton />
