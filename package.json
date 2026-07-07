@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:real": "playwright test --config=playwright.real.config.ts",
+    "test:e2e:manual": "bash scripts/e2e-manual.sh",
     "dev": "wxt",
     "dev:firefox": "wxt --browser firefox",
     "build": "wxt build",

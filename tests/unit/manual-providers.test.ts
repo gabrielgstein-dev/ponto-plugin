@@ -122,4 +122,31 @@ describe('ManualHourBankProvider (banco de horas do genérico)', () => {
     expect(balance.periodEnd).toBeTruthy()
     expect(mockStorageSet).toHaveBeenCalled()
   })
+
+  it('closePeriod: carrega saldo, limpa batimentos do período anterior e persiste novo saldo', async () => {
+    const settings = { closingDay: 25, jornada: 480 } as any
+    // getBalance → saldo antigo; depois leituras de manualPunches nos vários passos
+    mockStorageGet.mockImplementation(async (keys) => {
+      const k = Array.isArray(keys) ? keys : [keys]
+      if (k.includes('hourBankBalance')) {
+        return { hourBankBalance: { periodStart: '2026-02-26', periodEnd: '2026-03-25', totalMinutes: 120, carryOverMinutes: 0 } }
+      }
+      if (k.includes('manualPunches')) {
+        return { manualPunches: { '2026-03-10': ['08:00', '17:00'] } }
+      }
+      return {}
+    })
+    const newBalance = await new ManualHourBankProvider().closePeriod(settings)
+    // novo saldo persistido com carryover = totalMinutes antigo (120)
+    expect(newBalance.carryOverMinutes).toBe(120)
+    expect(newBalance.periodStart).toBeTruthy()
+    expect(newBalance.periodEnd).toBeTruthy()
+    // batimentos do período anterior foram limpos em algum set
+    const clearedPunches = mockStorageSet.mock.calls
+      .map(c => c[0].manualPunches)
+      .find(p => p && p['2026-03-10'] === undefined)
+    expect(clearedPunches).toBeDefined()
+    // saldo novo foi persistido
+    expect(mockStorageSet.mock.calls.some(c => c[0].hourBankBalance)).toBe(true)
+  })
 })

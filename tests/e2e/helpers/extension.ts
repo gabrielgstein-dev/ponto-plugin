@@ -26,9 +26,14 @@ export async function launchExtension(profileDir = ''): Promise<ExtensionFixture
     )
   }
 
+  // PW_HEADLESS=new usa o novo headless do Chromium (sem janela visível, mas
+  // ainda registra o service worker MV3). O default segue headed pra não mudar
+  // o rendering dos snapshots visuais da suíte meta (gerados headed).
+  const headlessNew = process.env.PW_HEADLESS === 'new'
   const context = await chromium.launchPersistentContext(profileDir, {
     headless: false,
     args: [
+      ...(headlessNew ? ['--headless=new'] : []),
       `--disable-extensions-except=${EXTENSION_PATH}`,
       `--load-extension=${EXTENSION_PATH}`,
       '--no-sandbox',
