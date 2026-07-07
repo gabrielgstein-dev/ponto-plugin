@@ -2,24 +2,19 @@ import { useState, useCallback } from 'react';
 import { debugLog } from '../../domain/debug';
 import { registerPunch } from '../../application/register-punch';
 import { addPendingPunch } from '../../application/detect-punches';
-import { SeniorCookieAuth } from '../../infrastructure/senior/senior-cookie-auth';
-import { SeniorPageAuth } from '../../infrastructure/senior/senior-page-auth';
-import { SeniorInterceptorAuth } from '../../infrastructure/senior/senior-interceptor-auth';
-import { SeniorPunchRegistrar } from '../../infrastructure/senior/senior-registrar';
-import { injectPunchIntoLocalStorage } from '../../infrastructure/senior/senior-local-inject';
+import { getAuthProviders, getPunchRegistrar, injectPunchLocally } from '#company/providers';
 
-const authProviders = [
-  new SeniorCookieAuth(),
-  new SeniorPageAuth(),
-  new SeniorInterceptorAuth(),
-];
-
-const registrar = new SeniorPunchRegistrar();
+const authProviders = getAuthProviders();
+const registrar = getPunchRegistrar();
 
 export function usePunchAction(onToast: (msg: string) => void, onRefresh: () => void) {
   const [punching, setPunching] = useState(false);
 
   const doPunch = useCallback(async () => {
+    if (!registrar) {
+      onToast('Registro de ponto não disponível');
+      return;
+    }
     setPunching(true);
     onToast('Registrando ponto...');
 
@@ -41,7 +36,7 @@ export function usePunchAction(onToast: (msg: string) => void, onRefresh: () => 
         if (newPunchTime) {
           debugLog('Novo ponto da API:', newPunchTime);
           addPendingPunch(newPunchTime);
-          await injectPunchIntoLocalStorage(newPunchTime);
+          await injectPunchLocally(newPunchTime);
         }
 
         const storageUpdate: Record<string, unknown> = { punchSuccessTs: Date.now() };

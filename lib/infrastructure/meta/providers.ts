@@ -1,5 +1,5 @@
 import type { IPunchProvider } from '../../domain/interfaces';
-import type { ITimesheetProvider } from '../../domain/interfaces';
+import type { ITimesheetProvider, IAuthProvider, IPunchRegistrar } from '../../domain/interfaces';
 import type { CompanyDescriptor, ProviderContext } from '../../domain/company';
 import { isValidJWT } from '../../domain/jwt-utils';
 import { SENIOR_TOKEN_MAX_AGE_MS } from '../senior/constants';
@@ -9,6 +9,11 @@ import { SeniorActiveUserPunchProvider } from '../senior/senior-active-user-prov
 import { SeniorApiPunchProvider } from '../senior/senior-api-provider';
 import { SeniorStoragePunchProvider } from '../senior/senior-storage-provider';
 import { SeniorScraperProvider } from '../senior/senior-scraper';
+import { SeniorCookieAuth } from '../senior/senior-cookie-auth';
+import { SeniorPageAuth } from '../senior/senior-page-auth';
+import { SeniorInterceptorAuth } from '../senior/senior-interceptor-auth';
+import { SeniorPunchRegistrar } from '../senior/senior-registrar';
+import { injectPunchIntoLocalStorage } from '../senior/senior-local-inject';
 
 // Entry point pro SSO Senior. O usuário cai em platform.senior.com.br,
 // autentica e o cookie `.senior.com.br/com.senior.token` é setado — esse
@@ -74,10 +79,31 @@ export function getPunchProviders(ctx: ProviderContext): IPunchProvider[] {
   return providers;
 }
 
+/**
+ * Write-path do registro de ponto (botão de bater ponto via API Senior).
+ * Antes essas classes concretas eram instanciadas direto no usePunchAction,
+ * furando o alias `#company`. A ordem dos auth providers é a de tentativa de
+ * obtenção do token: cookie → página → interceptor.
+ */
+export function getAuthProviders(): IAuthProvider[] {
+  return [new SeniorCookieAuth(), new SeniorPageAuth(), new SeniorInterceptorAuth()];
+}
+
+export function getPunchRegistrar(): IPunchRegistrar {
+  return new SeniorPunchRegistrar();
+}
+
+export function injectPunchLocally(time: string): Promise<void> {
+  return injectPunchIntoLocalStorage(time);
+}
+
 export const company: CompanyDescriptor = {
   id: 'meta',
   getPunchProviders,
   getTimesheetProvider: () => metaTimesheetProvider,
+  getAuthProviders,
+  getPunchRegistrar,
+  injectPunchLocally,
 };
 
 export { getGpAssertion, invalidateGpCache } from './gestaoponto/gp-auth';

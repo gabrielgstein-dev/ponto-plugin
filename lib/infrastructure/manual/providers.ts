@@ -1,4 +1,4 @@
-import type { IPunchProvider } from '../../domain/interfaces';
+import type { IPunchProvider, IAuthProvider, IPunchRegistrar } from '../../domain/interfaces';
 import type { CompanyDescriptor, ProviderContext } from '../../domain/company';
 import { ManualPunchProvider } from './manual-punch-provider';
 
@@ -18,8 +18,25 @@ export function getPunchProviders(_ctx: ProviderContext): IPunchProvider[] {
   return [new ManualPunchProvider()];
 }
 
+// Modo manual não registra ponto por API — o usuário digita na extensão. O
+// write-path é inerte, mas exportado pra satisfazer o contrato `#company`.
+export function getAuthProviders(): IAuthProvider[] {
+  return [];
+}
+
+export function getPunchRegistrar(): IPunchRegistrar | null {
+  return null;
+}
+
+export async function injectPunchLocally(_time: string): Promise<void> {
+  // no-op: sem plataforma externa pra refletir.
+}
+
 export const company: CompanyDescriptor = {
   id: 'manual',
   getPunchProviders,
   getTimesheetProvider: () => null,
+  getAuthProviders,
+  getPunchRegistrar,
+  injectPunchLocally,
 };

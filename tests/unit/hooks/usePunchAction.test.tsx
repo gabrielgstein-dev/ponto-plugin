@@ -11,20 +11,10 @@ vi.mock('../../../lib/application/register-punch', () => ({
 vi.mock('../../../lib/application/detect-punches', () => ({
   addPendingPunch: (...a: any[]) => addPendingPunchSpy(...a),
 }))
-vi.mock('../../../lib/infrastructure/senior/senior-cookie-auth', () => ({
-  SeniorCookieAuth: class {},
-}))
-vi.mock('../../../lib/infrastructure/senior/senior-page-auth', () => ({
-  SeniorPageAuth: class {},
-}))
-vi.mock('../../../lib/infrastructure/senior/senior-interceptor-auth', () => ({
-  SeniorInterceptorAuth: class {},
-}))
-vi.mock('../../../lib/infrastructure/senior/senior-registrar', () => ({
-  SeniorPunchRegistrar: class {},
-}))
-vi.mock('../../../lib/infrastructure/senior/senior-local-inject', () => ({
-  injectPunchIntoLocalStorage: (...a: any[]) => injectSpy(...a),
+vi.mock('#company/providers', () => ({
+  getAuthProviders: () => [],
+  getPunchRegistrar: () => ({ registerPunch: vi.fn() }),
+  injectPunchLocally: (...a: any[]) => injectSpy(...a),
 }))
 
 import { usePunchAction } from '../../../lib/presentation/hooks/usePunchAction'

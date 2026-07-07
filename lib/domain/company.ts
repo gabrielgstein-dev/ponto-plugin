@@ -1,4 +1,4 @@
-import type { IPunchProvider, ITimesheetProvider } from './interfaces';
+import type { IPunchProvider, ITimesheetProvider, IAuthProvider, IPunchRegistrar } from './interfaces';
 
 /**
  * Contexto onde os providers de batimento estão sendo montados. Existe porque
@@ -26,4 +26,21 @@ export interface CompanyDescriptor {
 
   /** Provider de espelho de ponto (timesheet), quando a empresa tem um. */
   getTimesheetProvider?(): ITimesheetProvider | null;
+
+  // ── Write-path: registro de ponto pela própria extensão (botão de bater
+  // ponto). Empresas sem esse fluxo retornam lista vazia / null.
+
+  /** Provedores de token para o registro, em ordem de tentativa. */
+  getAuthProviders(): IAuthProvider[];
+
+  /** Registrador de ponto. null quando a empresa não registra pela extensão. */
+  getPunchRegistrar(): IPunchRegistrar | null;
+
+  /**
+   * Opcional: injeta o ponto recém-batido no storage local da plataforma pra
+   * refletir na UI dela sem esperar o sync (hoje só o Senior faz isso). Deve
+   * ser exportado por todo módulo de empresa (no-op quando não se aplica), já
+   * que o hook de registro importa a função nomeada.
+   */
+  injectPunchLocally?(time: string): Promise<void>;
 }
