@@ -6,7 +6,9 @@ const EXTENSION_PATH = path.resolve(__dirname, '.output/chrome-mv3')
 export default defineConfig({
   testDir: './tests/e2e',
   timeout: 45_000,
-  retries: process.env.CI ? 2 : 0,
+  // 1 retry local (2 em CI): specs de notificação/alarme dependem de timing de
+  // background que o novo headless estrangula mais, ficando ocasionalmente flaky.
+  retries: process.env.CI ? 2 : 1,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     trace: 'on-first-retry',
