@@ -7,7 +7,8 @@
 set -u
 cd "$(dirname "$0")/.."
 
-pnpm build:manual
+# Só compila (sem zipar — build:manual agora gera o zip, desnecessário no teste).
+node scripts/apply-preset.mjs punchy && pnpm exec wxt build
 
 PW_HEADLESS=new pnpm exec playwright test --config=playwright.manual.config.ts
 status=$?
