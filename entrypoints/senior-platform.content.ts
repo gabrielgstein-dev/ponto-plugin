@@ -1,11 +1,12 @@
 import { debugLog } from '../lib/domain/debug';
+import { activeManifest } from '../lib/infrastructure/company-manifest';
 
 function isContextValid(): boolean {
   try { return !!chrome.runtime && !!chrome.runtime.id; } catch (_) { return false; }
 }
 
 export default defineContentScript({
-  matches: ['*://platform.senior.com.br/*'],
+  matches: activeManifest.matches.seniorPlatform,
   runAt: 'document_idle',
 
   main() {

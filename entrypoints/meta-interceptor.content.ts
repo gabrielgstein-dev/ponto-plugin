@@ -1,5 +1,7 @@
+import { activeManifest } from '../lib/infrastructure/company-manifest';
+
 export default defineContentScript({
-  matches: ['*://plataforma.meta.com.br/*'],
+  matches: activeManifest.matches.metaInterceptor,
   world: 'MAIN',
   runAt: 'document_start',
 

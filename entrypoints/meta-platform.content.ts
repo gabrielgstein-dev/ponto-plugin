@@ -1,9 +1,11 @@
+import { activeManifest } from '../lib/infrastructure/company-manifest';
+
 function isContextValid(): boolean {
   try { return !!chrome.runtime && !!chrome.runtime.id; } catch (_) { return false; }
 }
 
 export default defineContentScript({
-  matches: ['*://plataforma.meta.com.br/*'],
+  matches: activeManifest.matches.metaPlatform,
   runAt: 'document_idle',
 
   main() {

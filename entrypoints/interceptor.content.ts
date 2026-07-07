@@ -1,5 +1,7 @@
+import { activeManifest } from '../lib/infrastructure/company-manifest';
+
 export default defineContentScript({
-  matches: ['*://platform.senior.com.br/*', '*://gestaoponto.meta.com.br/*'],
+  matches: activeManifest.matches.interceptor,
   world: 'MAIN',
   runAt: 'document_start',
 

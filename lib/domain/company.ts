@@ -9,6 +9,33 @@ import type { IPunchProvider, ITimesheetProvider, IAuthProvider, IPunchRegistrar
 export type ProviderContext = 'background' | 'ui';
 
 /**
+ * Config estática de manifest de uma empresa — dados PUROS (sem dependência de
+ * chrome, providers ou qualquer módulo de runtime). Por ser dado puro pode ser
+ * lida tanto pelo wxt.config (Node, antes do Vite, sem o alias `#company`)
+ * quanto pelos content scripts. Trocar ACTIVE_COMPANY troca os hosts/matches
+ * do manifest gerado.
+ *
+ * As chaves de `matches` correspondem 1:1 aos content scripts em entrypoints/.
+ * Uma empresa que não usa um dado content script aponta ele para um host
+ * inerte (nunca casa), em vez de removê-lo.
+ */
+export interface CompanyManifestConfig {
+  /** host_permissions do manifest. */
+  hostPermissions: string[];
+  /** Permissions exigidas por esta empresa, além das base (storage/alarms/
+   *  sidePanel) e das globais por flag (notifications). */
+  permissions: string[];
+  /** matches de cada content script, por chave estável = nome do entrypoint. */
+  matches: {
+    interceptor: string[];
+    metaInterceptor: string[];
+    metaPlatform: string[];
+    seniorPlatform: string[];
+    widget: string[];
+  };
+}
+
+/**
  * Contrato que cada empresa suportada implementa. É a "porta" pela qual a
  * aplicação seleciona os adapters certos sem conhecer classes concretas.
  *

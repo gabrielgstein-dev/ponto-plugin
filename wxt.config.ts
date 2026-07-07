@@ -1,24 +1,23 @@
 import { resolve } from 'path';
 import { defineConfig } from 'wxt';
-import { ACTIVE_COMPANY, APP_NAME, ENABLE_SENIOR_INTEGRATION, ENABLE_NOTIFICATIONS, ENABLE_WIDGET, ENABLE_META_TIMESHEET, THEME } from './lib/domain/build-flags';
+import { ACTIVE_COMPANY, APP_NAME, ENABLE_NOTIFICATIONS } from './lib/domain/build-flags';
+import { activeManifest } from './lib/infrastructure/company-manifest';
 import { generateCSSVariables } from './lib/domain/theme-utils';
 import { readFileSync, writeFileSync } from 'fs';
 
 const basePermissions: string[] = ['storage', 'alarms', 'sidePanel'];
-const seniorPermissions: string[] = ['tabs', 'scripting', 'webRequest', 'cookies'];
-const metaTimesheetPermissions: string[] = ['tabs', 'scripting', 'webRequest', 'cookies'];
 const notifPermissions: string[] = ['notifications'];
 
+// host_permissions e permissions de host vêm da empresa ativa (declaradas em
+// lib/infrastructure/<company>/manifest.ts). Base + notificações continuam
+// global/por flag.
 const permissions = Array.from(new Set([
   ...basePermissions,
-  ...(ENABLE_SENIOR_INTEGRATION ? seniorPermissions : []),
-  ...(ENABLE_META_TIMESHEET ? metaTimesheetPermissions : []),
+  ...activeManifest.permissions,
   ...(ENABLE_NOTIFICATIONS ? notifPermissions : []),
 ]));
 
-const hostPermissions = ENABLE_SENIOR_INTEGRATION || ENABLE_WIDGET || ENABLE_META_TIMESHEET
-  ? ['*://platform.senior.com.br/*', '*://gestaoponto.meta.com.br/*', '*://plataforma.meta.com.br/*', '*://api.meta.com.br/*']
-  : [];
+const hostPermissions = activeManifest.hostPermissions;
 
 function injectThemeCSS() {
   const themeCSSPath = resolve(__dirname, 'lib/presentation/theme.css');

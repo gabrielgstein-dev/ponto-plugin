@@ -1,5 +1,6 @@
 import { generateWidgetStyles } from '../lib/presentation/widget-styles';
 import { ENABLE_META_TIMESHEET } from '../lib/domain/build-flags';
+import { activeManifest } from '../lib/infrastructure/company-manifest';
 import type { TimesheetSummary } from '../lib/domain/types';
 
 declare global {
@@ -73,7 +74,7 @@ function cleanup() {
 }
 
 export default defineContentScript({
-  matches: ['*://platform.senior.com.br/*', '*://gestaoponto.meta.com.br/*', '*://plataforma.meta.com.br/*'],
+  matches: activeManifest.matches.widget,
   runAt: 'document_idle',
 
   main() {
