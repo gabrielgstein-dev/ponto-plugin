@@ -41,6 +41,7 @@ vi.mock('../../../lib/domain/build-flags', () => ({
 }))
 vi.mock('#company/providers', () => ({
   getCompanyPunchProviders: () => [{ name: 'gp', priority: 1, fetchPunches: vi.fn() }],
+  getPunchProviders: () => [{ name: 'gp', priority: 1, fetchPunches: vi.fn() }],
   resetGpPunchCache: (...a: any[]) => resetGpSpy(...a),
 }))
 vi.mock('../../../lib/infrastructure/senior/senior-storage-provider', () => ({

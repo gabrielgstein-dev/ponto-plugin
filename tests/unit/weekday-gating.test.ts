@@ -265,6 +265,7 @@ describe('notifyPendingTimesheet() — gating weekdaysOnly', () => {
     }));
     vi.doMock('#company/providers', () => ({
       getCompanyPunchProviders: vi.fn().mockReturnValue([]),
+      getPunchProviders: vi.fn().mockReturnValue([]),
       getTimesheetProvider: vi.fn().mockReturnValue({
         isAvailable: vi.fn().mockResolvedValue(false),
         getSummary: vi.fn().mockResolvedValue(null),

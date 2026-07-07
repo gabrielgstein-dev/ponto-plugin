@@ -1,36 +1,18 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { IStateRepository } from '../../domain/interfaces';
-import type { IPunchProvider } from '../../domain/interfaces';
 import { PunchDetector, addPendingPunch } from '../../application/detect-punches';
 import { applyTimes, type ApplyTimesContext } from '../../application/apply-punches';
 import { scheduleNotifications } from '../../application/schedule-notifications';
 import { applyPartialState, state } from '../../application/state';
 import { calcHorarios } from '../../application/calc-schedule';
 import { timeToMinutes } from '../../domain/time-utils';
-import { ENABLE_SENIOR_INTEGRATION, ENABLE_MANUAL_PUNCH, ENABLE_NOTIFICATIONS } from '../../domain/build-flags';
+import { ENABLE_NOTIFICATIONS } from '../../domain/build-flags';
 import { debugLog } from '../../domain/debug';
-import { getCompanyPunchProviders } from '#company/providers';
-import { SeniorStoragePunchProvider } from '../../infrastructure/senior/senior-storage-provider';
-import { SeniorApiPunchProvider } from '../../infrastructure/senior/senior-api-provider';
-import { SeniorScraperProvider } from '../../infrastructure/senior/senior-scraper';
-import { ManualPunchProvider } from '../../infrastructure/manual/manual-punch-provider';
-import { resetGpPunchCache } from '#company/providers';
+import { getPunchProviders, resetGpPunchCache } from '#company/providers';
 import { resetSeniorApiCache } from '../../infrastructure/senior/senior-api-provider';
 import { resetSeniorStorageCache } from '../../infrastructure/senior/senior-storage-provider';
 
-function buildProviders(): IPunchProvider[] {
-  const providers: IPunchProvider[] = [];
-  if (ENABLE_MANUAL_PUNCH) providers.push(new ManualPunchProvider());
-  if (ENABLE_SENIOR_INTEGRATION) {
-    providers.push(...getCompanyPunchProviders());
-    providers.push(new SeniorApiPunchProvider());
-    providers.push(new SeniorStoragePunchProvider());
-    providers.push(new SeniorScraperProvider());
-  }
-  return providers;
-}
-
-const detector = new PunchDetector(buildProviders());
+const detector = new PunchDetector(getPunchProviders('ui'));
 
 let lastPunchHash = '';
 

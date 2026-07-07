@@ -33,6 +33,7 @@ const { mockTsIsAvailable, mockTsGetSummary } = vi.hoisted(() => ({
 
 vi.mock('#company/providers', () => ({
   getCompanyPunchProviders: vi.fn().mockReturnValue([]),
+  getPunchProviders: vi.fn().mockReturnValue([]),
   getTimesheetProvider: vi.fn().mockReturnValue({
     isAvailable: mockTsIsAvailable,
     getSummary: mockTsGetSummary,

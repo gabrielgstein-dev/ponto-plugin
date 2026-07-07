@@ -1,9 +1,14 @@
 import type { IPunchProvider } from '../../domain/interfaces';
 import type { ITimesheetProvider } from '../../domain/interfaces';
+import type { CompanyDescriptor, ProviderContext } from '../../domain/company';
 import { isValidJWT } from '../../domain/jwt-utils';
 import { SENIOR_TOKEN_MAX_AGE_MS } from '../senior/constants';
 import { GpPunchProvider } from './gestaoponto/gp-provider';
 import { metaTimesheetProvider } from './timesheet/meta-ts-provider';
+import { SeniorActiveUserPunchProvider } from '../senior/senior-active-user-provider';
+import { SeniorApiPunchProvider } from '../senior/senior-api-provider';
+import { SeniorStoragePunchProvider } from '../senior/senior-storage-provider';
+import { SeniorScraperProvider } from '../senior/senior-scraper';
 
 // Entry point pro SSO Senior. O usuário cai em platform.senior.com.br,
 // autentica e o cookie `.senior.com.br/com.senior.token` é setado — esse
@@ -48,6 +53,32 @@ export function getCompanyPunchProviders(): IPunchProvider[] {
 export function getTimesheetProvider(): ITimesheetProvider {
   return metaTimesheetProvider;
 }
+
+/**
+ * Lista completa e ordenada de providers de batimento da Meta. Antes esta
+ * montagem estava duplicada (e divergente) entre background-detect e
+ * useAutoDetect, com os providers Senior importados direto lá — furando o
+ * alias `#company`. Agora vive aqui, atrás da porta.
+ *
+ * Só o background inclui o SeniorActiveUserPunchProvider (priority 1, igual ao
+ * GP): roda em paralelo e é mergeado pelo PunchDetector, cobrindo o lag de
+ * mobile-sync do GP. Fora da UI pra não abrir aba no polling de 15s.
+ */
+export function getPunchProviders(ctx: ProviderContext): IPunchProvider[] {
+  const providers: IPunchProvider[] = [];
+  if (ctx === 'background') providers.push(new SeniorActiveUserPunchProvider());
+  providers.push(...getCompanyPunchProviders());
+  providers.push(new SeniorApiPunchProvider());
+  providers.push(new SeniorStoragePunchProvider());
+  providers.push(new SeniorScraperProvider());
+  return providers;
+}
+
+export const company: CompanyDescriptor = {
+  id: 'meta',
+  getPunchProviders,
+  getTimesheetProvider: () => metaTimesheetProvider,
+};
 
 export { getGpAssertion, invalidateGpCache } from './gestaoponto/gp-auth';
 export { parseGpResponse, resetGpPunchCache } from './gestaoponto/gp-provider';

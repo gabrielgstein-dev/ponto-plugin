@@ -1,47 +1,24 @@
-import type { IPunchProvider } from '../domain/interfaces';
 import type { PunchState, Settings, TimesheetSummary } from '../domain/types';
 import { DEFAULT_STATE, DEFAULT_SETTINGS } from '../domain/types';
 import { timeToMinutes, getNowMinutes } from '../domain/time-utils';
 import { isReminderBlockedToday } from '../domain/weekday-gate';
-import { ENABLE_SENIOR_INTEGRATION, ENABLE_MANUAL_PUNCH, ENABLE_NOTIFICATIONS, ENABLE_META_TIMESHEET } from '../domain/build-flags';
+import { ENABLE_NOTIFICATIONS, ENABLE_META_TIMESHEET } from '../domain/build-flags';
 import { isTimesheetEnabled } from '../domain/timesheet-gate';
 import { debugLog, debugWarn } from '../domain/debug';
 import { formatDuration, formatJwtExp, decodeJwtPayload } from '../domain/jwt-utils';
 import { getCurrentTimesheetPeriod } from '../domain/timesheet-period';
 import { PunchDetector } from './detect-punches';
-import { getCompanyPunchProviders, getTimesheetProvider } from '#company/providers';
+import { getPunchProviders, getTimesheetProvider } from '#company/providers';
 import { getMetaTsTokenSilently } from '../infrastructure/meta/timesheet/meta-ts-session';
 import { metaTsAuth } from '../infrastructure/meta/timesheet/meta-ts-auth';
 import { META_TIMESHEET_CONFIG } from '../infrastructure/meta/timesheet/constants';
-import { SeniorStoragePunchProvider } from '../infrastructure/senior/senior-storage-provider';
-import { SeniorApiPunchProvider } from '../infrastructure/senior/senior-api-provider';
-import { SeniorScraperProvider } from '../infrastructure/senior/senior-scraper';
-import { SeniorActiveUserPunchProvider } from '../infrastructure/senior/senior-active-user-provider';
-import { ManualPunchProvider } from '../infrastructure/manual/manual-punch-provider';
 import { scheduleNotifications } from './schedule-notifications';
 import { scheduleTsNotifications } from './schedule-ts-notifications';
 import { applyPartialState, applySettings, state, resetNotifScheduled } from './state';
 import { punchStateForToday, isSlotPunched } from './punch-state';
 import { calcHorarios } from './calc-schedule';
 
-function buildProviders(): IPunchProvider[] {
-  const providers: IPunchProvider[] = [];
-  if (ENABLE_MANUAL_PUNCH) providers.push(new ManualPunchProvider());
-  if (ENABLE_SENIOR_INTEGRATION) {
-    // SeniorActiveUserPunchProvider tem priority 1 (igual ao GP) — primary.
-    // Os dois rodam em paralelo e os resultados são mergeados pelo
-    // PunchDetector. Esse cobre o gap de mobile-sync (lag do GP pra
-    // batimentos vindos do app mobile).
-    providers.push(new SeniorActiveUserPunchProvider());
-    providers.push(...getCompanyPunchProviders());
-    providers.push(new SeniorApiPunchProvider());
-    providers.push(new SeniorStoragePunchProvider());
-    providers.push(new SeniorScraperProvider());
-  }
-  return providers;
-}
-
-const detector = new PunchDetector(buildProviders());
+const detector = new PunchDetector(getPunchProviders('background'));
 let _lastHash = '';
 let _execCounter = 0;
 
