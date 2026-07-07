@@ -13,8 +13,8 @@ node scripts/apply-preset.mjs punchy && pnpm exec wxt build
 PW_HEADLESS=new pnpm exec playwright test --config=playwright.manual.config.ts
 status=$?
 
-echo "→ restaurando flags/tema (meta) e recompilando…"
-git checkout lib/domain/build-flags.json lib/presentation/theme.css
+echo "→ restaurando flags/tema/ícones (meta) e recompilando…"
+git checkout lib/domain/build-flags.json lib/presentation/theme.css public/icons
 pnpm build >/dev/null 2>&1 || true
 
 exit $status

@@ -9,7 +9,7 @@
  *
  * Uso: node scripts/apply-preset.mjs <insi|punchy>
  */
-import { readFileSync, writeFileSync, existsSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync, copyFileSync, readdirSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -60,4 +60,16 @@ if (extra.length) {
 }
 
 writeFileSync(TARGET, JSON.stringify(preset, null, 2) + '\n');
+
+// Ícones da marca: se houver presets/<name>.icons/, copia para public/icons/
+// (todas as refs — manifest e notificações no runtime — usam public/icons).
+const iconsDir = resolve(ROOT, 'presets', `${name}.icons`);
+if (existsSync(iconsDir)) {
+  const dest = resolve(ROOT, 'public/icons');
+  for (const f of readdirSync(iconsDir)) {
+    if (f.endsWith('.png')) copyFileSync(resolve(iconsDir, f), resolve(dest, f));
+  }
+  console.log(`   ↳ ícones aplicados de presets/${name}.icons/`);
+}
+
 console.log(`✅ preset aplicado: ${name} (APP_NAME="${preset.APP_NAME}", ACTIVE_COMPANY=${preset.ACTIVE_COMPANY})`);
