@@ -1,10 +1,7 @@
 import type { PunchReminderSlot, PunchState } from '../domain/types';
 import { punchStateForToday, isSlotPunched } from './punch-state';
 import { backgroundDetect, resetBackgroundHash } from './background-detect';
-import { resetGpPunchCache } from '#company/providers';
-import { resetSeniorApiCache } from '../infrastructure/senior/senior-api-provider';
-import { resetSeniorStorageCache } from '../infrastructure/senior/senior-storage-provider';
-import { resetSeniorActiveUserCache } from '../infrastructure/senior/senior-active-user-provider';
+import { company } from '#company/providers';
 
 const RECHECK_ALARM = 'punch_recheck';
 
@@ -36,10 +33,7 @@ export const DISMISSED_SLOTS_KEY = 'punchPopupDismissedSlots';
  * por engano, gerando o sintoma "popup aparece mesmo eu tendo batido".
  */
 async function preFlightDetect(): Promise<void> {
-  resetGpPunchCache();
-  resetSeniorApiCache();
-  resetSeniorStorageCache();
-  resetSeniorActiveUserCache();
+  company.resetProviderCaches();
   resetBackgroundHash();
   await backgroundDetect('reminder-pre-flight').catch(() => {});
 }

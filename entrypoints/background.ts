@@ -8,10 +8,7 @@ import type { PunchReminderSlot } from '../lib/domain/types';
 import { backgroundDetect, resetBackgroundHash, notifyPendingTimesheet, backgroundTimesheetSync, resetTsNotifDebounce } from '../lib/application/background-detect';
 import { handleTsAlarm } from '../lib/application/schedule-ts-notifications';
 import { addPendingPunch, loadPendingPunches } from '../lib/application/detect-punches';
-import { resetGpPunchCache, getTimesheetProvider, company } from '#company/providers';
-import { resetSeniorApiCache } from '../lib/infrastructure/senior/senior-api-provider';
-import { resetSeniorStorageCache } from '../lib/infrastructure/senior/senior-storage-provider';
-import { resetSeniorActiveUserCache } from '../lib/infrastructure/senior/senior-active-user-provider';
+import { getTimesheetProvider, company } from '#company/providers';
 import { getGpAssertion } from '../lib/infrastructure/meta/gestaoponto/gp-auth';
 import { directFetchMetaTs } from '../lib/infrastructure/meta/timesheet/meta-ts-direct-fetch';
 import { directFetchSenior } from '../lib/infrastructure/senior/senior-direct-fetch';
@@ -606,10 +603,7 @@ export default defineBackground(() => {
   }
 
   function resetAllCaches() {
-    resetGpPunchCache();
-    resetSeniorApiCache();
-    resetSeniorStorageCache();
-    resetSeniorActiveUserCache();
+    company.resetProviderCaches();
     resetBackgroundHash();
   }
 

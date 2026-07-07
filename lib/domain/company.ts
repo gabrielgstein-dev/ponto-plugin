@@ -67,6 +67,13 @@ export interface CompanyDescriptor {
   /** Providers de batimento na ordem de prioridade para o contexto dado. */
   getPunchProviders(ctx: ProviderContext): IPunchProvider[];
 
+  /**
+   * Zera os caches dos providers de leitura. Chamado após um novo batimento
+   * pra forçar re-fetch imediato em vez de servir dado velho do cache. No-op
+   * em empresas cujos providers não têm cache (ex: manual, lê do storage).
+   */
+  resetProviderCaches(): void;
+
   /** Provider de espelho de ponto (timesheet), quando a empresa tem um. */
   getTimesheetProvider?(): ITimesheetProvider | null;
 

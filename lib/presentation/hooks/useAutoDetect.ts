@@ -8,9 +8,7 @@ import { calcHorarios } from '../../application/calc-schedule';
 import { timeToMinutes } from '../../domain/time-utils';
 import { ENABLE_NOTIFICATIONS } from '../../domain/build-flags';
 import { debugLog } from '../../domain/debug';
-import { getPunchProviders, resetGpPunchCache } from '#company/providers';
-import { resetSeniorApiCache } from '../../infrastructure/senior/senior-api-provider';
-import { resetSeniorStorageCache } from '../../infrastructure/senior/senior-storage-provider';
+import { getPunchProviders, company } from '#company/providers';
 
 const detector = new PunchDetector(getPunchProviders('ui'));
 
@@ -78,9 +76,7 @@ export function useAutoDetect(
         const time = punchTime || fallback;
         debugLog(`Ponto registrado! Pending: ${time}. Re-detectando em 2s, 6s e 15s...`);
         addPendingPunch(time);
-        resetGpPunchCache();
-        resetSeniorApiCache();
-        resetSeniorStorageCache();
+        company.resetProviderCaches();
         lastPunchHash = '';
         [2000, 6000, 15000].forEach(delay => {
           setTimeout(() => { lastPunchHash = ''; detect(true, true); }, delay);

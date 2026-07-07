@@ -7,9 +7,7 @@ const scheduleSpy = vi.fn()
 const applyPartialSpy = vi.fn()
 const calcSpy = vi.fn()
 const addPendingPunchSpy = vi.fn()
-const resetGpSpy = vi.fn()
-const resetSeniorApiSpy = vi.fn()
-const resetSeniorStorageSpy = vi.fn()
+const resetCachesSpy = vi.fn()
 
 vi.mock('../../../lib/application/detect-punches', () => ({
   PunchDetector: class {
@@ -42,15 +40,7 @@ vi.mock('../../../lib/domain/build-flags', () => ({
 vi.mock('#company/providers', () => ({
   getCompanyPunchProviders: () => [{ name: 'gp', priority: 1, fetchPunches: vi.fn() }],
   getPunchProviders: () => [{ name: 'gp', priority: 1, fetchPunches: vi.fn() }],
-  resetGpPunchCache: (...a: any[]) => resetGpSpy(...a),
-}))
-vi.mock('../../../lib/infrastructure/senior/senior-storage-provider', () => ({
-  SeniorStoragePunchProvider: class {},
-  resetSeniorStorageCache: (...a: any[]) => resetSeniorStorageSpy(...a),
-}))
-vi.mock('../../../lib/infrastructure/senior/senior-api-provider', () => ({
-  SeniorApiPunchProvider: class {},
-  resetSeniorApiCache: (...a: any[]) => resetSeniorApiSpy(...a),
+  company: { resetProviderCaches: (...a: any[]) => resetCachesSpy(...a) },
 }))
 vi.mock('../../../lib/infrastructure/senior/senior-scraper', () => ({
   SeniorScraperProvider: class {},
@@ -81,9 +71,7 @@ describe('useAutoDetect', () => {
     applyPartialSpy.mockReset()
     calcSpy.mockReset()
     addPendingPunchSpy.mockReset()
-    resetGpSpy.mockReset()
-    resetSeniorApiSpy.mockReset()
-    resetSeniorStorageSpy.mockReset()
+    resetCachesSpy.mockReset()
   })
   afterEach(() => {
     vi.useRealTimers()
@@ -158,9 +146,7 @@ describe('useAutoDetect', () => {
       )
     })
     expect(addPendingPunchSpy).toHaveBeenCalledWith('09:00')
-    expect(resetGpSpy).toHaveBeenCalled()
-    expect(resetSeniorApiSpy).toHaveBeenCalled()
-    expect(resetSeniorStorageSpy).toHaveBeenCalled()
+    expect(resetCachesSpy).toHaveBeenCalled()
     act(() => {
       vi.advanceTimersByTime(15001)
     })

@@ -14,6 +14,10 @@ import { SeniorPageAuth } from '../senior/senior-page-auth';
 import { SeniorInterceptorAuth } from '../senior/senior-interceptor-auth';
 import { SeniorPunchRegistrar } from '../senior/senior-registrar';
 import { injectPunchIntoLocalStorage } from '../senior/senior-local-inject';
+import { resetSeniorApiCache } from '../senior/senior-api-provider';
+import { resetSeniorStorageCache } from '../senior/senior-storage-provider';
+import { resetSeniorActiveUserCache } from '../senior/senior-active-user-provider';
+import { resetGpPunchCache } from './gestaoponto/gp-provider';
 
 // Entry point pro SSO Senior. O usuário cai em platform.senior.com.br,
 // autentica e o cookie `.senior.com.br/com.senior.token` é setado — esse
@@ -97,6 +101,16 @@ export function injectPunchLocally(time: string): Promise<void> {
   return injectPunchIntoLocalStorage(time);
 }
 
+// Reset unificado dos caches de leitura (GP + os três caminhos Senior). Antes
+// esse bloco estava replicado em useAutoDetect, punch-reminder-manager e
+// background, cada um importando os resets concretos.
+export function resetProviderCaches(): void {
+  resetGpPunchCache();
+  resetSeniorApiCache();
+  resetSeniorStorageCache();
+  resetSeniorActiveUserCache();
+}
+
 export const company: CompanyDescriptor = {
   id: 'meta',
   name: COMPANY_NAME,
@@ -105,6 +119,7 @@ export const company: CompanyDescriptor = {
   authStorageKeys: COMPANY_AUTH_STORAGE_KEYS,
   checkAuthStatus,
   getPunchProviders,
+  resetProviderCaches,
   getTimesheetProvider: () => metaTimesheetProvider,
   getAuthProviders,
   getPunchRegistrar,
@@ -112,7 +127,7 @@ export const company: CompanyDescriptor = {
 };
 
 export { getGpAssertion, invalidateGpCache } from './gestaoponto/gp-auth';
-export { parseGpResponse, resetGpPunchCache } from './gestaoponto/gp-provider';
+export { parseGpResponse } from './gestaoponto/gp-provider';
 export { GP_API_BASE } from './gestaoponto/constants';
 export { fetchGpHistoryForPeriod, getWorkedHoursForDate } from './gestaoponto/gp-history-provider';
 export type { GpHistoryResult } from './gestaoponto/gp-history-provider';

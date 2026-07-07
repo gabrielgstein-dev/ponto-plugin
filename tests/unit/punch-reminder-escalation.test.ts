@@ -27,7 +27,7 @@ vi.mock('../../lib/application/background-detect', () => ({
   resetBackgroundHash: vi.fn(),
 }));
 vi.mock('#company/providers', () => ({
-  resetGpPunchCache: vi.fn(),
+  company: { resetProviderCaches: vi.fn() },
   getCompanyPunchProviders: () => [],
   getTimesheetProvider: () => null,
 }));

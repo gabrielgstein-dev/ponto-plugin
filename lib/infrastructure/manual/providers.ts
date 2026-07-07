@@ -19,6 +19,11 @@ export function getPunchProviders(_ctx: ProviderContext): IPunchProvider[] {
   return [new ManualPunchProvider()];
 }
 
+// ManualPunchProvider lê direto do storage — não há cache pra invalidar.
+export function resetProviderCaches(): void {
+  // no-op
+}
+
 // Modo manual não registra ponto por API — o usuário digita na extensão. O
 // write-path é inerte, mas exportado pra satisfazer o contrato `#company`.
 export function getAuthProviders(): IAuthProvider[] {
@@ -40,6 +45,7 @@ export const company: CompanyDescriptor = {
   authStorageKeys: [],
   checkAuthStatus: async () => true,
   getPunchProviders,
+  resetProviderCaches,
   getTimesheetProvider: () => null,
   getAuthProviders,
   getPunchRegistrar,
