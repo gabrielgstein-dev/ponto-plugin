@@ -1,0 +1,15 @@
+{
+  "DEBUG": false,
+  "ACTIVE_COMPANY": "manual",
+  "APP_NAME": "Punchy",
+  "ENABLE_SENIOR_INTEGRATION": false,
+  "ENABLE_SENIOR_PUNCH_BUTTON": false,
+  "ENABLE_MANUAL_PUNCH": true,
+  "ENABLE_WIDGET": false,
+  "ENABLE_YESTERDAY": false,
+  "ENABLE_NOTIFICATIONS": true,
+  "ENABLE_META_TIMESHEET": false,
+  "ENABLE_NETLOG_CAPTURE": false,
+  "ENABLE_SILENT_REFRESH": false,
+  "THEME": "insi"
+}
