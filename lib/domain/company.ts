@@ -21,6 +21,22 @@ export interface CompanyDescriptor {
   /** id estável — igual ao valor de ACTIVE_COMPANY (ex: 'meta', 'manual'). */
   readonly id: string;
 
+  /** Nome exibido na UI (ex: 'Meta'). */
+  readonly name: string;
+
+  /** URL de login/SSO. Ausente em empresas sem plataforma externa (manual). */
+  readonly loginUrl?: string;
+
+  /** Deep link pro registro de ponto na plataforma. Ausente se não se aplica. */
+  readonly punchUrl?: string;
+
+  /** Chaves de chrome.storage.local que sinalizam mudança de auth (dispara
+   *  recheck). Vazio quando a empresa não depende de auth externa. */
+  readonly authStorageKeys: readonly string[];
+
+  /** true se existe algum caminho vivo pra ler dados (token/cookie/assertion). */
+  checkAuthStatus(): Promise<boolean>;
+
   /** Providers de batimento na ordem de prioridade para o contexto dado. */
   getPunchProviders(ctx: ProviderContext): IPunchProvider[];
 

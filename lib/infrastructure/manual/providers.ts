@@ -7,12 +7,13 @@ import { ManualPunchProvider } from './manual-punch-provider';
  * extensão (ManualPunchProvider lê de chrome.storage.local). Serve de
  * referência do mínimo que uma empresa precisa implementar.
  *
- * NOTA: este módulo ainda não exporta todos os símbolos nomeados que os
- * call-sites importam de `#company/providers` (COMPANY_NAME, checkAuthStatus,
- * getGpAssertion, etc.). Enquanto esses imports não forem migrados para o
- * descriptor, o build com ACTIVE_COMPANY='manual' não resolve — o modo manual
- * roda hoje via flags (ENABLE_MANUAL_PUNCH) sobre o bundle meta. Completar isso
- * é um passo posterior da generalização.
+ * NOTA: os metadados e o read/write-path já vêm do descriptor `company`. O que
+ * ainda impede o build com ACTIVE_COMPANY='manual' são os símbolos nomeados
+ * gestaoponto-específicos que alguns call-sites importam direto de
+ * `#company/providers` (getGpAssertion, parseGpResponse, GP_API_BASE,
+ * fetchGpHistoryForPeriod, getWorkedHoursForDate, resetGpPunchCache). Enquanto
+ * esses não forem migrados para o descriptor, o modo manual roda via flags
+ * (ENABLE_MANUAL_PUNCH) sobre o bundle meta. Passo posterior da generalização.
  */
 export function getPunchProviders(_ctx: ProviderContext): IPunchProvider[] {
   return [new ManualPunchProvider()];
@@ -34,6 +35,10 @@ export async function injectPunchLocally(_time: string): Promise<void> {
 
 export const company: CompanyDescriptor = {
   id: 'manual',
+  name: 'Manual',
+  // Sem plataforma externa: sem login, sem deep link, sem auth. Sempre "ok".
+  authStorageKeys: [],
+  checkAuthStatus: async () => true,
   getPunchProviders,
   getTimesheetProvider: () => null,
   getAuthProviders,

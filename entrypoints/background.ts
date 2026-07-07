@@ -8,12 +8,11 @@ import type { PunchReminderSlot } from '../lib/domain/types';
 import { backgroundDetect, resetBackgroundHash, notifyPendingTimesheet, backgroundTimesheetSync, resetTsNotifDebounce } from '../lib/application/background-detect';
 import { handleTsAlarm } from '../lib/application/schedule-ts-notifications';
 import { addPendingPunch, loadPendingPunches } from '../lib/application/detect-punches';
-import { resetGpPunchCache, getTimesheetProvider } from '#company/providers';
+import { resetGpPunchCache, getTimesheetProvider, company } from '#company/providers';
 import { resetSeniorApiCache } from '../lib/infrastructure/senior/senior-api-provider';
 import { resetSeniorStorageCache } from '../lib/infrastructure/senior/senior-storage-provider';
 import { resetSeniorActiveUserCache } from '../lib/infrastructure/senior/senior-active-user-provider';
 import { getGpAssertion } from '../lib/infrastructure/meta/gestaoponto/gp-auth';
-import { COMPANY_PUNCH_URL } from '#company/providers';
 import { directFetchMetaTs } from '../lib/infrastructure/meta/timesheet/meta-ts-direct-fetch';
 import { directFetchSenior } from '../lib/infrastructure/senior/senior-direct-fetch';
 import { directFetchGp } from '../lib/infrastructure/meta/gestaoponto/gp-direct-fetch';
@@ -545,6 +544,7 @@ export default defineBackground(() => {
   chrome.alarms.create('tsNotifCheck', { periodInMinutes: 30 });
 
   async function openPunchPage() {
+    if (!company.punchUrl) return;
     const tabs = await chrome.tabs.query({ url: 'https://platform.senior.com.br/*' });
     const existing = tabs.find(t => t.url?.includes('clockingEvent') || t.url?.includes('clocking-event'));
     if (existing?.id != null) {
@@ -554,7 +554,7 @@ export default defineBackground(() => {
       }
       return;
     }
-    await chrome.tabs.create({ url: COMPANY_PUNCH_URL, active: true });
+    await chrome.tabs.create({ url: company.punchUrl, active: true });
   }
 
   const INSI_X_GATE_SAIDA_KEY = 'insiXGateSaidaExpectedTime';

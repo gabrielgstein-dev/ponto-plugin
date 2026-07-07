@@ -21,11 +21,11 @@ import { injectPunchIntoLocalStorage } from '../senior/senior-local-inject';
 // pra capturar o Bearer via webRequest. O cookie de sessão NextAuth da
 // plataforma Meta é estabelecido depois, na primeira navegação dela
 // (silent refresh /api/auth/session usa esse cookie sem precisar de aba).
-export const COMPANY_LOGIN_URL = 'https://platform.senior.com.br';
+const COMPANY_LOGIN_URL = 'https://platform.senior.com.br';
 
-export const COMPANY_NAME = 'Meta';
+const COMPANY_NAME = 'Meta';
 
-export const COMPANY_AUTH_STORAGE_KEYS = [
+const COMPANY_AUTH_STORAGE_KEYS = [
   'metaTsToken',
   'gpAssertion',
   'gpAssertionTs',
@@ -37,7 +37,7 @@ export const COMPANY_AUTH_STORAGE_KEYS = [
 // vivo (JWT Meta válido, assertion gestaoponto ou Senior token fresh) basta —
 // um detector usa o que tiver. Quando todos falham é hora real de mostrar
 // "desconectado" na UI.
-export async function checkAuthStatus(): Promise<boolean> {
+async function checkAuthStatus(): Promise<boolean> {
   const data = await chrome.storage.local.get(COMPANY_AUTH_STORAGE_KEYS as unknown as string[]);
   if (typeof data.metaTsToken === 'string' && isValidJWT(data.metaTsToken)) return true;
   if (data.gpAssertion && data.gpAssertionTs) return true;
@@ -49,7 +49,7 @@ export async function checkAuthStatus(): Promise<boolean> {
   return false;
 }
 
-export const COMPANY_PUNCH_URL = 'https://platform.senior.com.br/senior-x/#/Favoritos/1/res:%2F%2Fsenior.com.br%2Fhcm%2Fpontomobile%2FclockingEvent?category=frame&link=https:%2F%2Fplatform.senior.com.br%2Fhcm-pontomobile%2Fhcm%2Fpontomobile%2F%23%2Fclocking-event&withCredentials=true&r=0';
+const COMPANY_PUNCH_URL = 'https://platform.senior.com.br/senior-x/#/Favoritos/1/res:%2F%2Fsenior.com.br%2Fhcm%2Fpontomobile%2FclockingEvent?category=frame&link=https:%2F%2Fplatform.senior.com.br%2Fhcm-pontomobile%2Fhcm%2Fpontomobile%2F%23%2Fclocking-event&withCredentials=true&r=0';
 
 export function getCompanyPunchProviders(): IPunchProvider[] {
   return [new GpPunchProvider()];
@@ -99,6 +99,11 @@ export function injectPunchLocally(time: string): Promise<void> {
 
 export const company: CompanyDescriptor = {
   id: 'meta',
+  name: COMPANY_NAME,
+  loginUrl: COMPANY_LOGIN_URL,
+  punchUrl: COMPANY_PUNCH_URL,
+  authStorageKeys: COMPANY_AUTH_STORAGE_KEYS,
+  checkAuthStatus,
   getPunchProviders,
   getTimesheetProvider: () => metaTimesheetProvider,
   getAuthProviders,
