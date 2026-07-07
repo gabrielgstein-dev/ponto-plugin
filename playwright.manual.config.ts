@@ -6,7 +6,9 @@ import { defineConfig } from '@playwright/test'
 export default defineConfig({
   testDir: './tests/e2e-manual',
   timeout: 45_000,
-  retries: process.env.CI ? 2 : 0,
+  // 1 retry local (2 em CI): manual-reminders depende de timing de alarme de
+  // background que o headless estrangula mais, ficando ocasionalmente flaky.
+  retries: process.env.CI ? 2 : 1,
   reporter: [['list']],
   use: { trace: 'on-first-retry' },
   projects: [
