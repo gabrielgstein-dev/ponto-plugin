@@ -1,9 +1,11 @@
 import type { InsiXState } from '../domain/types';
 import { getInsiXStatus } from '../domain/insi-x-status';
+import { ENABLE_SENIOR_INTEGRATION } from '../domain/build-flags';
 
 const BADGE_BG_URGENT = '#ca2d7e';
 
 export async function refreshInsiXBadge(now: Date = new Date()): Promise<void> {
+  if (!ENABLE_SENIOR_INTEGRATION) return; // badge InsiX é da plataforma Insi
   if (typeof chrome === 'undefined' || !chrome.action) return;
   const data = await chrome.storage.local.get(['pontoSettings', 'insiXState']);
   const enabled = data.pontoSettings?.insiXReminder !== false;

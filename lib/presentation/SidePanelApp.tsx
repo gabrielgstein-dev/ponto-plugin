@@ -9,7 +9,7 @@ import { ResyncButton } from './components/ResyncButton';
 import { SidePanelNav } from './components/SidePanelNav';
 import { SpikeDebugPanel } from './components/SpikeDebugPanel';
 import { NAV_MSG_TO_SETTINGS, navigateToSettings } from './sidepanel-switch';
-import { DEBUG } from '../domain/build-flags';
+import { DEBUG, ENABLE_SENIOR_INTEGRATION } from '../domain/build-flags';
 
 type SidePanelTab = 'ponto' | 'timesheet';
 
@@ -54,7 +54,7 @@ export function SidePanelApp() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
             <h1 className="sp-title">Histórico de Ponto</h1>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <ResyncButton />
+              {ENABLE_SENIOR_INTEGRATION && <ResyncButton />}
               <ThemeToggle />
             </div>
           </div>

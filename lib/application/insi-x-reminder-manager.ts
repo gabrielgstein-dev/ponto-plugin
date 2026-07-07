@@ -1,6 +1,7 @@
 import type { InsiXState } from '../domain/types';
 import { getIsoWeekKey, hasRespondedThisWeek } from '../domain/insi-x-status';
 import { refreshInsiXBadge } from './insi-x-badge';
+import { ENABLE_SENIOR_INTEGRATION } from '../domain/build-flags';
 
 const STORAGE_KEYS = ['insiXPopupWindowId', 'insiXPopupContext'] as const;
 const RECURRING_SNOOZE_ALARM = 'insi_x_snooze';
@@ -79,6 +80,7 @@ export async function handleInsiXDailyNotify(): Promise<void> {
 }
 
 export async function scheduleInsiXAfternoonAlarm(now: Date = new Date()): Promise<void> {
+  if (!ENABLE_SENIOR_INTEGRATION) return;
   if (now.getDay() !== 3) return;
   const target = new Date(now);
   target.setHours(16, 0, 0, 0);
@@ -88,6 +90,7 @@ export async function scheduleInsiXAfternoonAlarm(now: Date = new Date()): Promi
 }
 
 async function isReminderEligible(now: Date = new Date()): Promise<boolean> {
+  if (!ENABLE_SENIOR_INTEGRATION) return false; // InsiX é da plataforma Insi
   const data = await chrome.storage.local.get(['pontoSettings', 'insiXState']);
   if (data.pontoSettings?.insiXReminder === false) return false;
   const day = now.getDay();

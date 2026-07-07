@@ -56,6 +56,14 @@ async function openSidepanelSettled(page: import('@playwright/test').Page) {
   await page.waitForTimeout(1200) // deixa o re-render do loadData assentar
 }
 
+test('sidepanel genérico não tem botão Sincronizar (nada pra sincronizar)', async () => {
+  const page = await ctx.newPage()
+  await openSidepanelSettled(page)
+  const body = await page.locator('body').innerText()
+  expect(body).not.toMatch(/Sincroniz/i)
+  await page.close()
+})
+
 test('editar um batimento pela UI atualiza o storage', async () => {
   const page = await ctx.newPage()
   await openSidepanelSettled(page)

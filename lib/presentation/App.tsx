@@ -9,14 +9,13 @@ import { usePunchAction } from './hooks/usePunchAction';
 import { useCountdown } from './hooks/useCountdown';
 import { LiveClock } from './components/LiveClock';
 import { TokenStatus } from './components/TokenStatus';
-import { ResyncButton } from './components/ResyncButton';
 import { PunchCard } from './components/PunchCard';
 import { ProgressBar } from './components/ProgressBar';
 import { StatusBanner } from './components/StatusBanner';
 import { NextAction } from './components/NextAction';
 import { PunchButton } from './components/PunchButton';
 import { SettingsButton } from './components/SettingsButton';
-import { ENABLE_SENIOR_PUNCH_BUTTON, ENABLE_MANUAL_PUNCH, ENABLE_SENIOR_INTEGRATION, ENABLE_YESTERDAY, APP_NAME } from '../domain/build-flags';
+import { ENABLE_SENIOR_PUNCH_BUTTON, ENABLE_MANUAL_PUNCH, ENABLE_SENIOR_INTEGRATION, ENABLE_META_TIMESHEET, ENABLE_YESTERDAY, APP_NAME } from '../domain/build-flags';
 import { useYesterdayPunches } from './hooks/useYesterdayPunches';
 import { useManualPunch } from './hooks/useManualPunch';
 import { Toast } from './components/Toast';
@@ -97,7 +96,7 @@ export function App() {
       <SettingsButton />
       <PopupVersion />
       <Toast message={toast} onDismiss={() => setToast(null)} />
-      <OnboardingOverlay />
+      {ENABLE_META_TIMESHEET && <OnboardingOverlay />}
     </div>
   );
 }

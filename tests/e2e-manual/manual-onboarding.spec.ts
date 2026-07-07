@@ -1,7 +1,8 @@
 /**
- * E2E (build GENÉRICO/manual) — onboarding no fluxo manual.
- * Overlay bloqueia até responder; no genérico, timesheet está desligado, então
- * a UI foca só no ponto ("Histórico", sem "& Timesheet").
+ * E2E (build GENÉRICO/manual) — onboarding.
+ * O onboarding só pergunta "Você preenche timesheet?"; no genérico não há
+ * timesheet, então NÃO deve aparecer overlay nenhum — o usuário cai direto no
+ * popup de ponto.
  */
 import { test, expect } from '@playwright/test'
 import { launchExtension } from '../e2e/helpers/extension'
@@ -26,36 +27,20 @@ test.afterAll(async () => {
   fs.rmSync(tmpDir, { recursive: true, force: true })
 })
 
-test.beforeEach(async () => {
-  // Estado "recém instalado": sem userProfile → onboarding dispara.
+test('recém instalado NÃO mostra onboarding de timesheet e cai direto no popup', async () => {
+  // estado "recém instalado": sem userProfile
   await ctx.serviceWorkers()[0].evaluate(async () => { await chrome.storage.local.clear() })
-})
 
-test('recém instalado → overlay de onboarding bloqueia o popup', async () => {
   const page = await ctx.newPage()
   await page.goto(popupUrl)
-  await expect(page.locator('.onboarding-overlay')).toBeVisible()
-  await expect(page.locator('.onboarding-question')).toHaveText('Você preenche timesheet?')
-  await expect(page.locator('.onboarding-option')).toHaveCount(2)
-  await page.close()
-})
+  await page.waitForTimeout(800)
 
-test('responder conclui o onboarding e libera o popup manual (só Histórico)', async () => {
-  const page = await ctx.newPage()
-  await page.goto(popupUrl)
-  await expect(page.locator('.onboarding-overlay')).toBeVisible()
-
-  await page.locator('.onboarding-option', { hasText: 'Não preencho' }).click()
-
+  // nenhum overlay bloqueando o popup
   await expect(page.locator('.onboarding-overlay')).toHaveCount(0)
-  // no genérico, sem aba Timesheet
-  await expect(page.locator('.hour-bank-label')).toHaveText(/Hist[óo]rico$/i)
+  // popup de ponto direto usável
+  await expect(page.locator('button', { hasText: 'Bater Ponto' })).toBeVisible()
+  // sem a pergunta de timesheet (que não existe no genérico)
   const body = await page.locator('body').innerText()
-  expect(body).not.toMatch(/TIMESHEET/i)
-  expect(body).not.toMatch(/Conecte-se ao|Desconectado/i)
-
-  // persistiu no storage
-  const profile = await ctx.serviceWorkers()[0].evaluate(async () => (await chrome.storage.local.get('userProfile')).userProfile)
-  expect(profile.onboardingCompleted).toBe(true)
+  expect(body).not.toMatch(/preenche timesheet/i)
   await page.close()
 })
