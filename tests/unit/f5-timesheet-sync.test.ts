@@ -34,12 +34,14 @@ const { mockTsIsAvailable, mockTsGetSummary } = vi.hoisted(() => ({
 vi.mock('#company/providers', () => ({
   getCompanyPunchProviders: vi.fn().mockReturnValue([]),
   getPunchProviders: vi.fn().mockReturnValue([]),
-  getTimesheetProvider: vi.fn().mockReturnValue({
-    isAvailable: mockTsIsAvailable,
-    getSummary: mockTsGetSummary,
-    updateEntry: vi.fn().mockResolvedValue(true),
-    name: 'metaTs',
-  }),
+  company: {
+    getTimesheetProvider: vi.fn().mockReturnValue({
+      isAvailable: mockTsIsAvailable,
+      getSummary: mockTsGetSummary,
+      updateEntry: vi.fn().mockResolvedValue(true),
+      name: 'metaTs',
+    }),
+  },
 }))
 
 // background-detect imports detect-punches at module level

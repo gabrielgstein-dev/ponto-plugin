@@ -24,12 +24,14 @@ vi.mock('../../../lib/domain/build-flags', () => ({
   THEME: 'meta',
 }))
 vi.mock('#company/providers', () => ({
-  getTimesheetProvider: () => ({
-    isAvailable: isAvailableSpy,
-    getSummary: getSummarySpy,
-    updateEntry: updateEntrySpy,
-  }),
-  getWorkedHoursForDate: (...a: any[]) => getWorkedHoursSpy(...a),
+  company: {
+    getTimesheetProvider: () => ({
+      isAvailable: isAvailableSpy,
+      getSummary: getSummarySpy,
+      updateEntry: updateEntrySpy,
+    }),
+    getWorkedHoursForDate: (...a: any[]) => getWorkedHoursSpy(...a),
+  },
 }))
 
 import { useTimesheetData } from '../../../lib/presentation/hooks/useTimesheetData'

@@ -1,4 +1,11 @@
 import type { IPunchProvider, ITimesheetProvider, IAuthProvider, IPunchRegistrar } from './interfaces';
+import type { DayRecord, HourBankBalance } from './types';
+
+/** Histórico + banco de horas de um período, vindo de uma fonte externa. */
+export interface CompanyHistoryResult {
+  records: DayRecord[];
+  balance: HourBankBalance;
+}
 
 /**
  * Contexto onde os providers de batimento estão sendo montados. Existe porque
@@ -74,8 +81,21 @@ export interface CompanyDescriptor {
    */
   resetProviderCaches(): void;
 
+  // ── Capacidades opcionais de fonte externa. Empresas sem plataforma (manual)
+  // simplesmente as omitem; os consumidores chamam via `?.` e/ou já gateiam por
+  // flag (ENABLE_META_TIMESHEET / ENABLE_YESTERDAY / ENABLE_SENIOR_INTEGRATION).
+
   /** Provider de espelho de ponto (timesheet), quando a empresa tem um. */
   getTimesheetProvider?(): ITimesheetProvider | null;
+
+  /** Horas trabalhadas registradas na fonte externa para uma data (YYYY-MM-DD). */
+  getWorkedHoursForDate?(dateStr: string): Promise<number | null>;
+
+  /** Histórico/banco de horas de um período (offset em meses; 0 = atual). */
+  getHistoryForPeriod?(monthOffset: number): Promise<CompanyHistoryResult | null>;
+
+  /** Batimentos de ontem na fonte externa, pra pré-preencher a UI. */
+  getYesterdayPunches?(): Promise<string[]>;
 
   // ── Write-path: registro de ponto pela própria extensão (botão de bater
   // ponto). Empresas sem esse fluxo retornam lista vazia / null.

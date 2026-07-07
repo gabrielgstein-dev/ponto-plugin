@@ -46,7 +46,9 @@ vi.mock('../../../lib/infrastructure/manual/manual-punch-provider', () => ({
   updateManualPunchForDate: (...a: any[]) => updateSpy(...a),
 }))
 vi.mock('#company/providers', () => ({
-  fetchGpHistoryForPeriod: (...a: any[]) => fetchGpHistorySpy(...a),
+  company: {
+    getHistoryForPeriod: (...a: any[]) => fetchGpHistorySpy(...a),
+  },
 }))
 vi.mock('../../../lib/infrastructure/meta/gestaoponto/gp-ajuste', () => ({
   addGpPunchAjuste: (...a: any[]) => addAjusteSpy(...a),

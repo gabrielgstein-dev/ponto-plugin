@@ -8,7 +8,7 @@ import type { PunchReminderSlot } from '../lib/domain/types';
 import { backgroundDetect, resetBackgroundHash, notifyPendingTimesheet, backgroundTimesheetSync, resetTsNotifDebounce } from '../lib/application/background-detect';
 import { handleTsAlarm } from '../lib/application/schedule-ts-notifications';
 import { addPendingPunch, loadPendingPunches } from '../lib/application/detect-punches';
-import { getTimesheetProvider, company } from '#company/providers';
+import { company } from '#company/providers';
 import { getGpAssertion } from '../lib/infrastructure/meta/gestaoponto/gp-auth';
 import { directFetchMetaTs } from '../lib/infrastructure/meta/timesheet/meta-ts-direct-fetch';
 import { directFetchSenior } from '../lib/infrastructure/senior/senior-direct-fetch';
@@ -232,7 +232,8 @@ export default defineBackground(() => {
             sendResponse({ ok: false, error: 'timesheet disabled' });
             return;
           }
-          const provider = getTimesheetProvider();
+          const provider = company.getTimesheetProvider?.();
+          if (!provider) { sendResponse({ ok: false, error: 'timesheet unavailable' }); return; }
           const summary = await provider.getSummary(period);
           if (summary) {
             await chrome.storage.local.set({ timesheetSummaryCache: summary, timesheetSyncTs: Date.now() });
@@ -256,7 +257,8 @@ export default defineBackground(() => {
             sendResponse({ ok: false, error: 'timesheet disabled' });
             return;
           }
-          const provider = getTimesheetProvider();
+          const provider = company.getTimesheetProvider?.();
+          if (!provider) { sendResponse({ ok: false, error: 'timesheet unavailable' }); return; }
           const ok = await provider.updateEntry(entryId, entry, body);
           sendResponse({ ok });
         } catch (e) {

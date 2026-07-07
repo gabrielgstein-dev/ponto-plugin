@@ -3,7 +3,7 @@ import type { TimesheetSummary, TimesheetEntry } from '../../domain/types';
 import { ENABLE_META_TIMESHEET } from '../../domain/build-flags';
 import { debugLog, debugWarn } from '../../domain/debug';
 import { getCurrentTimesheetPeriod } from '../../domain/timesheet-period';
-import { getTimesheetProvider, getWorkedHoursForDate } from '#company/providers';
+import { company } from '#company/providers';
 
 function formatPeriodLabel(period: string): string {
   const [y, m] = period.split('-');
@@ -42,7 +42,8 @@ export function useTimesheetData() {
     if (!ENABLE_META_TIMESHEET) return;
     setLoading(true);
     try {
-      const provider = getTimesheetProvider();
+      const provider = company.getTimesheetProvider?.();
+      if (!provider) { setLoading(false); return; }
       const isOk = await provider.isAvailable();
       if (!isOk) {
         if (!hasCacheRef.current) setAvailable(false);
@@ -114,8 +115,8 @@ export function useTimesheetData() {
   const updateEntry = useCallback(async (entry: TimesheetEntry, observation: string, manualHours?: number): Promise<{ ok: boolean; gpHours: number | null }> => {
     if (!ENABLE_META_TIMESHEET) return { ok: false, gpHours: null };
     const dateOnly = entry.date.includes('T') ? entry.date.split('T')[0] : entry.date;
-    const gpHours = await getWorkedHoursForDate(dateOnly);
-    
+    const gpHours = (await company.getWorkedHoursForDate?.(dateOnly)) ?? null;
+
     const hasMultipleCostCenters = entry.costCenters && entry.costCenters.length > 1;
     
     let hourQuantity: number;
@@ -153,8 +154,8 @@ export function useTimesheetData() {
   const updateEntryWithAllocations = useCallback(async (entry: TimesheetEntry, allocations: import('../../domain/types').CostCenterAllocation[]): Promise<{ ok: boolean; gpHours: number | null }> => {
     if (!ENABLE_META_TIMESHEET) return { ok: false, gpHours: null };
     const dateOnly = entry.date.includes('T') ? entry.date.split('T')[0] : entry.date;
-    const gpHours = await getWorkedHoursForDate(dateOnly);
-    
+    const gpHours = (await company.getWorkedHoursForDate?.(dateOnly)) ?? null;
+
     const totalHours = allocations.reduce((sum, a) => sum + a.hours, 0);
     
     if (gpHours !== null && totalHours > gpHours) {
@@ -184,7 +185,7 @@ export function useTimesheetData() {
   }, [summary]);
 
   const fetchGpHours = useCallback(async (dateStr: string): Promise<number | null> => {
-    return getWorkedHoursForDate(dateStr);
+    return (await company.getWorkedHoursForDate?.(dateStr)) ?? null;
   }, []);
 
   const goToPrev = useCallback(() => setPeriodOffset(o => o - 1), []);

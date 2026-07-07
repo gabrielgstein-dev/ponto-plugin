@@ -8,7 +8,7 @@ import { debugLog, debugWarn } from '../domain/debug';
 import { formatDuration, formatJwtExp, decodeJwtPayload } from '../domain/jwt-utils';
 import { getCurrentTimesheetPeriod } from '../domain/timesheet-period';
 import { PunchDetector } from './detect-punches';
-import { getPunchProviders, getTimesheetProvider } from '#company/providers';
+import { getPunchProviders, company } from '#company/providers';
 import { getMetaTsTokenSilently } from '../infrastructure/meta/timesheet/meta-ts-session';
 import { metaTsAuth } from '../infrastructure/meta/timesheet/meta-ts-auth';
 import { META_TIMESHEET_CONFIG } from '../infrastructure/meta/timesheet/constants';
@@ -261,7 +261,8 @@ export async function backgroundTimesheetSync(allowInteractive = false): Promise
 
 async function doBackgroundTimesheetSync(allowInteractive: boolean): Promise<void> {
   try {
-    const provider = getTimesheetProvider();
+    const provider = company.getTimesheetProvider?.();
+    if (!provider) return;
     let isOk = await provider.isAvailable();
     if (!isOk) {
       // Tenta renovar via /api/auth/session sem abrir nova aba

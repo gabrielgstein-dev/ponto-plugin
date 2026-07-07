@@ -1,13 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
 
-const getGpAssertionSpy = vi.fn()
-const parseGpResponseSpy = vi.fn()
+// O hook agora só delega ao descriptor (company.getYesterdayPunches) e respeita
+// os gates de flag. A lógica de fetch/parse vive em gp-yesterday e é coberta em
+// gp-yesterday.test.ts.
+const getYesterdayPunchesSpy = vi.fn()
 
 vi.mock('#company/providers', () => ({
-  getGpAssertion: (...a: any[]) => getGpAssertionSpy(...a),
-  parseGpResponse: (...a: any[]) => parseGpResponseSpy(...a),
-  GP_API_BASE: 'https://api.test/',
+  company: {
+    getYesterdayPunches: (...a: any[]) => getYesterdayPunchesSpy(...a),
+  },
 }))
 
 const mockBuildFlags = {
@@ -25,115 +27,39 @@ vi.mock('../../../lib/domain/build-flags', () => ({
 }))
 
 import { useYesterdayPunches } from '../../../lib/presentation/hooks/useYesterdayPunches'
-import { mockStorageGet } from '../../setup/chrome-mock'
 
 describe('useYesterdayPunches', () => {
   beforeEach(() => {
-    getGpAssertionSpy.mockReset()
-    parseGpResponseSpy.mockReset()
+    getYesterdayPunchesSpy.mockReset()
     mockBuildFlags.ENABLE_YESTERDAY = true
     mockBuildFlags.ENABLE_SENIOR_INTEGRATION = true
   })
 
-  it('returns empty when feature is disabled', async () => {
+  it('returns empty and does not fetch when feature is disabled', () => {
     mockBuildFlags.ENABLE_YESTERDAY = false
     const { result } = renderHook(() => useYesterdayPunches())
     expect(result.current).toEqual([])
-    expect(getGpAssertionSpy).not.toHaveBeenCalled()
+    expect(getYesterdayPunchesSpy).not.toHaveBeenCalled()
   })
 
   it('returns empty when ENABLE_SENIOR_INTEGRATION is false', () => {
     mockBuildFlags.ENABLE_SENIOR_INTEGRATION = false
     const { result } = renderHook(() => useYesterdayPunches())
     expect(result.current).toEqual([])
+    expect(getYesterdayPunchesSpy).not.toHaveBeenCalled()
   })
 
-  it('returns empty when no auth', async () => {
-    getGpAssertionSpy.mockResolvedValue(null)
-    const { result } = renderHook(() => useYesterdayPunches())
-    await waitFor(() => expect(getGpAssertionSpy).toHaveBeenCalled())
-    expect(result.current).toEqual([])
-  })
-
-  it('fetches yesterday punches and parses response', async () => {
-    getGpAssertionSpy.mockResolvedValue({
-      assertion: 'tok',
-      colaboradorId: '1',
-      codigoCalculo: 'C',
-    })
-    mockStorageGet.mockResolvedValue({})
-    parseGpResponseSpy.mockReturnValue(['08:00', '17:00'])
-    const fetchSpy = vi
-      .spyOn(global, 'fetch')
-      .mockResolvedValue({ ok: true, json: async () => ({ apuracao: [] }) } as Response)
-
+  it('delegates to company.getYesterdayPunches and returns its result', async () => {
+    getYesterdayPunchesSpy.mockResolvedValue(['08:00', '17:00'])
     const { result } = renderHook(() => useYesterdayPunches())
     await waitFor(() => expect(result.current).toEqual(['08:00', '17:00']))
-    expect(fetchSpy).toHaveBeenCalled()
-    fetchSpy.mockRestore()
+    expect(getYesterdayPunchesSpy).toHaveBeenCalled()
   })
 
-  it('uses codigoCalculo from storage when auth has none', async () => {
-    getGpAssertionSpy.mockResolvedValue({
-      assertion: 'tok',
-      colaboradorId: '1',
-      codigoCalculo: null,
-    })
-    mockStorageGet.mockResolvedValue({ gestaoPontoCodigoCalculo: 'STORED' })
-    parseGpResponseSpy.mockReturnValue([])
-    const fetchSpy = vi
-      .spyOn(global, 'fetch')
-      .mockResolvedValue({ ok: true, json: async () => ({}) } as Response)
-    renderHook(() => useYesterdayPunches())
-    await waitFor(() => expect(fetchSpy).toHaveBeenCalled())
-    expect(fetchSpy.mock.calls[0][0] as string).toContain('codigoCalculo=STORED')
-    fetchSpy.mockRestore()
-  })
-
-  it('omits codigoCalculo param when neither auth nor storage have one', async () => {
-    getGpAssertionSpy.mockResolvedValue({
-      assertion: 'tok',
-      colaboradorId: '1',
-      codigoCalculo: null,
-    })
-    mockStorageGet.mockResolvedValue({})
-    parseGpResponseSpy.mockReturnValue([])
-    const fetchSpy = vi
-      .spyOn(global, 'fetch')
-      .mockResolvedValue({ ok: true, json: async () => ({}) } as Response)
-    renderHook(() => useYesterdayPunches())
-    await waitFor(() => expect(fetchSpy).toHaveBeenCalled())
-    expect(fetchSpy.mock.calls[0][0] as string).not.toContain('codigoCalculo')
-    fetchSpy.mockRestore()
-  })
-
-  it('returns empty when response is not ok', async () => {
-    getGpAssertionSpy.mockResolvedValue({
-      assertion: 'tok',
-      colaboradorId: '1',
-      codigoCalculo: 'C',
-    })
-    mockStorageGet.mockResolvedValue({})
-    const fetchSpy = vi
-      .spyOn(global, 'fetch')
-      .mockResolvedValue({ ok: false, json: async () => ({}) } as Response)
+  it('stays empty when the fetch rejects', async () => {
+    getYesterdayPunchesSpy.mockRejectedValue(new Error('net'))
     const { result } = renderHook(() => useYesterdayPunches())
-    await waitFor(() => expect(fetchSpy).toHaveBeenCalled())
+    await waitFor(() => expect(getYesterdayPunchesSpy).toHaveBeenCalled())
     expect(result.current).toEqual([])
-    fetchSpy.mockRestore()
-  })
-
-  it('returns empty when fetch throws', async () => {
-    getGpAssertionSpy.mockResolvedValue({
-      assertion: 'tok',
-      colaboradorId: '1',
-      codigoCalculo: 'C',
-    })
-    mockStorageGet.mockResolvedValue({})
-    const fetchSpy = vi.spyOn(global, 'fetch').mockRejectedValue(new Error('net'))
-    const { result } = renderHook(() => useYesterdayPunches())
-    await waitFor(() => expect(fetchSpy).toHaveBeenCalled())
-    expect(result.current).toEqual([])
-    fetchSpy.mockRestore()
   })
 })

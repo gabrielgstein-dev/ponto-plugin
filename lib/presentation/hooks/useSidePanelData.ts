@@ -8,7 +8,7 @@ import {
   updateManualPunchForDate,
 } from '../../infrastructure/manual/manual-punch-provider';
 import { ENABLE_SENIOR_INTEGRATION } from '../../domain/build-flags';
-import { fetchGpHistoryForPeriod } from '#company/providers';
+import { company } from '#company/providers';
 import { addGpPunchAjuste, type JustificativaCodigo } from '../../infrastructure/meta/gestaoponto/gp-ajuste';
 
 export type SidePanelSource = 'gp' | 'manual';
@@ -30,7 +30,7 @@ export function useSidePanelData() {
     // deixa o spinner eterno na UI.
     try {
       if (ENABLE_SENIOR_INTEGRATION) {
-        const gpResult = await fetchGpHistoryForPeriod(periodOffset);
+        const gpResult = await company.getHistoryForPeriod?.(periodOffset);
         if (gpResult) {
           setBalance(gpResult.balance);
           setRecords(gpResult.records.reverse());

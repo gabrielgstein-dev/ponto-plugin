@@ -18,6 +18,8 @@ import { resetSeniorApiCache } from '../senior/senior-api-provider';
 import { resetSeniorStorageCache } from '../senior/senior-storage-provider';
 import { resetSeniorActiveUserCache } from '../senior/senior-active-user-provider';
 import { resetGpPunchCache } from './gestaoponto/gp-provider';
+import { fetchGpHistoryForPeriod, getWorkedHoursForDate } from './gestaoponto/gp-history-provider';
+import { getYesterdayPunches } from './gestaoponto/gp-yesterday';
 
 // Entry point pro SSO Senior. O usuário cai em platform.senior.com.br,
 // autentica e o cookie `.senior.com.br/com.senior.token` é setado — esse
@@ -121,6 +123,9 @@ export const company: CompanyDescriptor = {
   getPunchProviders,
   resetProviderCaches,
   getTimesheetProvider: () => metaTimesheetProvider,
+  getWorkedHoursForDate,
+  getHistoryForPeriod: fetchGpHistoryForPeriod,
+  getYesterdayPunches,
   getAuthProviders,
   getPunchRegistrar,
   injectPunchLocally,
@@ -128,6 +133,4 @@ export const company: CompanyDescriptor = {
 
 export { getGpAssertion, invalidateGpCache } from './gestaoponto/gp-auth';
 export { parseGpResponse } from './gestaoponto/gp-provider';
-export { GP_API_BASE } from './gestaoponto/constants';
-export { fetchGpHistoryForPeriod, getWorkedHoursForDate } from './gestaoponto/gp-history-provider';
 export type { GpHistoryResult } from './gestaoponto/gp-history-provider';
