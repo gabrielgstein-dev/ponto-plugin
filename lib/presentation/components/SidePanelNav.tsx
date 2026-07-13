@@ -1,11 +1,12 @@
 import { useFeatureFlags } from '../hooks/useFeatureFlags';
 import { navigateToMain, navigateToSettings } from '../sidepanel-switch';
+import { ENABLE_ACHIEVEMENTS } from '../../domain/build-flags';
 
-type Tab = 'ponto' | 'timesheet' | 'settings';
+type Tab = 'ponto' | 'timesheet' | 'conquistas' | 'settings';
 
 interface SidePanelNavProps {
   active: Tab;
-  onLocalChange?: (tab: 'ponto' | 'timesheet') => void;
+  onLocalChange?: (tab: 'ponto' | 'timesheet' | 'conquistas') => void;
 }
 
 export function SidePanelNav({ active, onLocalChange }: SidePanelNavProps) {
@@ -43,6 +44,14 @@ export function SidePanelNav({ active, onLocalChange }: SidePanelNavProps) {
           onClick={() => handleClick('timesheet')}
         >
           Timesheet
+        </button>
+      )}
+      {ENABLE_ACHIEVEMENTS && (
+        <button
+          className={`sp-tab ${active === 'conquistas' ? 'active' : ''}`}
+          onClick={() => handleClick('conquistas')}
+        >
+          Conquistas
         </button>
       )}
       <button

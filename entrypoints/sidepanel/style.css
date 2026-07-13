@@ -1004,3 +1004,134 @@ body {
   text-overflow: ellipsis;
   max-width: 220px;
 }
+
+/* ── Conquistas (gamificação) ─────────────────────────────────────────── */
+.achv-loading { padding: 24px; text-align: center; color: var(--text-dim); font-size: 13px; }
+.achv-panel { display: flex; flex-direction: column; gap: 16px; padding-bottom: 24px; }
+
+.achv-hero {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 20px; border-radius: 12px;
+  background: var(--surface2); border: 1px solid var(--border);
+}
+.achv-hero-num { display: inline-flex; align-items: center; gap: 10px; font-size: 44px; font-weight: 800; color: var(--accent); line-height: 1; }
+.achv-hero-label { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; }
+.achv-hero-freeze { font-size: 12px; color: var(--text); margin-top: 4px; }
+.achv-share-btn, .achv-offday-btn {
+  margin-top: 10px; padding: 6px 16px; font-size: 12px; font-weight: 600;
+  color: var(--accent); background: var(--surface); border: 1px solid var(--accent);
+  border-radius: 6px; cursor: pointer;
+}
+.achv-share-btn:hover, .achv-offday-btn:hover { background: var(--accent); color: var(--bg); }
+.achv-offday-btn { align-self: center; color: var(--text-dim); border-color: var(--border); }
+
+.achv-trilha { display: flex; flex-direction: column; gap: 8px; }
+.achv-trilha-head { display: flex; justify-content: space-between; align-items: baseline; }
+.achv-trilha-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.achv-trilha-next { font-size: 11px; color: var(--text-dim); font-family: var(--mono); }
+.achv-selos { display: flex; flex-wrap: wrap; gap: 14px; }
+.achv-selo-item { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 58px; }
+.achv-badge {
+  position: relative; overflow: hidden;
+  width: 58px; height: 58px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; border: none; background: none; cursor: pointer; font-family: inherit;
+  color: var(--c);
+}
+/* Não conquistado: círculo de sombra (vazio, recuado) */
+.achv-badge.locked {
+  cursor: default; color: var(--text-dimmer);
+  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--surface2) 72%, #000), color-mix(in srgb, #000 62%, var(--surface2)));
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 -1px 1px rgba(255, 255, 255, 0.04);
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+}
+/* Tier 1-2: chapado suave */
+.achv-badge.flat {
+  color: var(--c); border: 2px solid var(--c);
+  background: color-mix(in srgb, var(--c) 20%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 12px -5px var(--c);
+}
+/* Tier 3: ouro polido reluzindo — base escura + glint claro (metal), ícone branco */
+.achv-badge.medal {
+  color: #fff;
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--c) 42%, #000) 0%, var(--c) 24%,
+    color-mix(in srgb, var(--c) 58%, #fff) 47%, color-mix(in srgb, var(--c) 50%, #fff) 52%,
+    var(--c) 62%, color-mix(in srgb, var(--c) 40%, #000) 100%);
+  border: 1px solid color-mix(in srgb, var(--c) 40%, #000);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 -2px 4px rgba(0, 0, 0, 0.4), 0 4px 12px -6px #000;
+}
+/* Tier 4+: glassmorphism (vidro fosco) */
+.achv-badge.glass, .achv-badge.radiant, .achv-badge.legendary {
+  background: linear-gradient(140deg, color-mix(in srgb, var(--c) 30%, transparent), color-mix(in srgb, var(--c) 8%, transparent));
+  backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 20px -12px var(--c);
+}
+/* Tier 5+: resplandecente/lendário — glow + deixa a aura/glória escapar */
+.achv-badge.radiant, .achv-badge.legendary {
+  overflow: visible;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 18px color-mix(in srgb, var(--c) 55%, transparent), 0 8px 24px -10px var(--c);
+}
+/* Tier 7+: lendário — glória: raios divinos girando + aura respirando + poeira de estrelas subindo */
+.achv-glory { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.achv-glory .rays {
+  position: absolute; left: 50%; top: 50%; width: 128px; height: 128px; margin: -64px;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--c) 65%, #fff) 0deg 1.3deg, transparent 1.3deg 12deg);
+  -webkit-mask: radial-gradient(circle, transparent 36%, #000 47%, #000 62%, transparent 80%);
+          mask: radial-gradient(circle, transparent 36%, #000 47%, #000 62%, transparent 80%);
+  filter: blur(0.5px); opacity: 0.5; animation: achvRays 16s linear infinite;
+}
+@keyframes achvRays { to { transform: rotate(360deg); } }
+.achv-glory .halo {
+  position: absolute; left: 50%; top: 50%; width: 124px; height: 124px; margin: -62px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 55%, transparent) 0%, transparent 62%);
+  filter: blur(5px); animation: achvHalo 4.5s ease-in-out infinite;
+}
+@keyframes achvHalo { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 0.9; transform: scale(1.1); } }
+.achv-glory .mote {
+  position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 7px 1px var(--c); opacity: 0; z-index: 4; animation: achvMote 4.2s ease-in-out infinite;
+}
+.achv-glory .m1 { left: 32%; bottom: 16%; animation-delay: 0s; }
+.achv-glory .m2 { left: 64%; bottom: 24%; animation-delay: 1.4s; }
+.achv-glory .m3 { left: 48%; bottom: 10%; animation-delay: 2.6s; }
+.achv-glory .m4 { left: 76%; bottom: 44%; animation-delay: 0.7s; }
+.achv-glory .m5 { left: 22%; bottom: 40%; animation-delay: 3.4s; }
+@keyframes achvMote { 0% { opacity: 0; transform: translateY(4px) scale(0.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-42px) scale(1.1); } }
+/* Reflexo de vidro varrendo a superfície (tier 4+, igual ao shimmer do Insi X) */
+.achv-shine {
+  position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: 3; pointer-events: none;
+}
+/* Faixa de luz que atravessa e descansa fora da tela (sem blink no loop). */
+.achv-shine::after {
+  content: ''; position: absolute; top: -60%; left: -60%; width: 50%; height: 220%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transform: rotate(20deg) translateX(-260%);
+  animation: achvShine 4s ease-in-out infinite;
+}
+@keyframes achvShine {
+  0% { transform: rotate(20deg) translateX(-260%); }
+  55%, 100% { transform: rotate(20deg) translateX(520%); }
+}
+.achv-badge-icon { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.achv-selo-name { font-size: 9px; color: var(--text-dim); text-align: center; line-height: 1.1; }
+
+.achv-aura {
+  position: absolute; inset: -8px; border-radius: 14px; z-index: 0; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 45%, transparent), transparent 70%);
+  filter: blur(5px); animation: achvAura 3s ease-in-out infinite;
+}
+@keyframes achvAura { 0%, 100% { opacity: 0.45; transform: scale(1); } 50% { opacity: 0.8; transform: scale(1.08); } }
+.achv-glitter { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.achv-glitter .p {
+  position: absolute; bottom: 8px; width: 4px; height: 4px; border-radius: 50%;
+  background: var(--c); box-shadow: 0 0 4px var(--c); opacity: 0; animation: achvRise 2.4s ease-in infinite;
+}
+.achv-glitter .p1 { left: 20%; animation-delay: 0s; }
+.achv-glitter .p2 { left: 40%; animation-delay: 0.5s; background: #fff; box-shadow: 0 0 4px #fff; }
+.achv-glitter .p3 { left: 58%; animation-delay: 1s; }
+.achv-glitter .p4 { left: 74%; animation-delay: 1.6s; background: #fff; box-shadow: 0 0 4px #fff; }
+.achv-glitter .p5 { left: 86%; animation-delay: 2s; }
+@keyframes achvRise { 0% { transform: translateY(0) scale(1); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-30px) scale(0.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .achv-aura, .achv-shine, .achv-glory .rays, .achv-glory .halo { animation: none; } .achv-shine, .achv-glitter, .achv-glory .mote { display: none; } }

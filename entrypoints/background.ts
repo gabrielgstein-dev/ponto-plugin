@@ -1,4 +1,6 @@
-import { ENABLE_SENIOR_INTEGRATION, ENABLE_META_TIMESHEET } from '../lib/domain/build-flags';
+import { ENABLE_SENIOR_INTEGRATION, ENABLE_META_TIMESHEET, ENABLE_ACHIEVEMENTS } from '../lib/domain/build-flags';
+import { onManualPunchesChanged, onInsiXStateChanged, onTsMutation, onPontoStateChanged } from '../lib/application/achievements-triggers';
+import { shouldRunPanelDetect } from '../lib/application/panel-detect-throttle';
 import { isTimesheetEnabled } from '../lib/domain/timesheet-gate';
 import { debugLog } from '../lib/domain/debug';
 import { installErrorHandlers } from '../lib/domain/install-error-handlers';
@@ -19,7 +21,7 @@ import { META_TIMESHEET_CONFIG } from '../lib/infrastructure/meta/timesheet/cons
 import { getCurrentTimesheetPeriod } from '../lib/domain/timesheet-period';
 import { isValidJWT, decodeJwtPayload, formatJwtExp } from '../lib/domain/jwt-utils';
 import { dumpSeniorTabStorage } from '../lib/infrastructure/senior/senior-storage-dump';
-import { initializeStorageIfNeeded, migrateInsiXStorageKeys } from '../lib/application/install-init';
+import { initializeStorageIfNeeded, migrateInsiXStorageKeys, initializeAchievementsIfNeeded, restoreAchievementsIfEnabled } from '../lib/application/install-init';
 import {
   openInsiXPopup,
   markInsiXResponded,
@@ -46,6 +48,11 @@ export default defineBackground(() => {
   chrome.runtime.onInstalled.addListener(() => {
     initializeStorageIfNeeded().catch(() => {});
     migrateInsiXStorageKeys().catch(() => {});
+    // Seed e, em seguida (sem corrida), restaura o backup do sync — assim a
+    // ofensiva/conquistas voltam ao reinstalar o plugin.
+    initializeAchievementsIfNeeded()
+      .then(() => restoreAchievementsIfEnabled())
+      .catch(() => {});
   });
 
   if (ENABLE_SENIOR_INTEGRATION) {
@@ -307,6 +314,15 @@ export default defineBackground(() => {
       const slot = message.slot as PunchReminderSlot;
       if (!slot) { sendResponse({ ok: false, error: 'slot obrigatório' }); return true; }
       dismissSlotForToday(slot).then(() => sendResponse({ ok: true })).catch(() => sendResponse({ ok: false }));
+      return true;
+    }
+    if (message.type === 'PANEL_ACTIVE_DETECT') {
+      // Painel abriu/voltou ao foco → detecta agora pra a ofensiva contar na
+      // hora (build Senior; ponto é externo). Throttled pra não martelar.
+      if (ENABLE_ACHIEVEMENTS && ENABLE_SENIOR_INTEGRATION && shouldRunPanelDetect(Date.now())) {
+        backgroundDetect('panel-active').catch(() => {});
+      }
+      sendResponse({ ok: true });
       return true;
     }
     if (message.type === 'FORCE_REDETECT') {
@@ -637,6 +653,10 @@ export default defineBackground(() => {
       if (!oldState?.entrada && newState?.entrada) {
         maybeTriggerInsiXOnEntrada().catch(() => {});
       }
+      // Gamificação (build Senior/Insi): dia completo = 4 slots preenchidos.
+      if (ENABLE_ACHIEVEMENTS && ENABLE_SENIOR_INTEGRATION) {
+        onPontoStateChanged(oldState, newState, new Date()).catch(() => {});
+      }
     }
     if (changes.punchSuccessTs) {
       const punchTime = changes.punchSuccessTime?.newValue as string | undefined;
@@ -675,6 +695,20 @@ export default defineBackground(() => {
     if (changes.tsMutationTs) {
       debugLog('Background: edição manual de timesheet detectada, re-sincronizando...');
       backgroundTimesheetSync().catch(() => {});
+      if (ENABLE_ACHIEVEMENTS) onTsMutation().catch(() => {});
+    }
+    if (ENABLE_ACHIEVEMENTS && changes.manualPunches) {
+      onManualPunchesChanged(
+        changes.manualPunches.oldValue as Record<string, string[]> | undefined,
+        changes.manualPunches.newValue as Record<string, string[]> | undefined,
+        Date.now(),
+      ).catch(() => {});
+    }
+    if (ENABLE_ACHIEVEMENTS && changes.insiXState) {
+      onInsiXStateChanged(
+        changes.insiXState.oldValue as InsiXState | undefined,
+        changes.insiXState.newValue as InsiXState | undefined,
+      ).catch(() => {});
     }
     if (changes.seniorPunchApi && !changes.punchSuccessTs) {
       const info = changes.seniorPunchApi.newValue;

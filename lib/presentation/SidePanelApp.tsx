@@ -2,25 +2,31 @@ import { useState, useEffect } from 'react';
 import { formatDiff, formatDateShort, todayDateStr } from '../domain/time-utils';
 import { useSidePanelData } from './hooks/useSidePanelData';
 import { useFeatureFlags } from './hooks/useFeatureFlags';
+import { useLivePunchDetection } from './hooks/useLivePunchDetection';
 import { DayRow } from './components/DayRow';
 import { TimesheetPanel } from './components/TimesheetPanel';
 import { ThemeToggle } from './components/ThemeToggle';
 import { ResyncButton } from './components/ResyncButton';
 import { SidePanelNav } from './components/SidePanelNav';
 import { SpikeDebugPanel } from './components/SpikeDebugPanel';
+import { AchievementsPanel } from './components/achievements/AchievementsPanel';
+import { AchievementCelebration } from './components/achievements/AchievementCelebration';
 import { NAV_MSG_TO_SETTINGS, navigateToSettings } from './sidepanel-switch';
-import { DEBUG, ENABLE_SENIOR_INTEGRATION } from '../domain/build-flags';
+import { DEBUG, ENABLE_SENIOR_INTEGRATION, ENABLE_ACHIEVEMENTS } from '../domain/build-flags';
 
-type SidePanelTab = 'ponto' | 'timesheet';
+type SidePanelTab = 'ponto' | 'timesheet' | 'conquistas';
 
 export function SidePanelApp() {
   const [activeTab, setActiveTab] = useState<SidePanelTab>('ponto');
   const { showTimesheet } = useFeatureFlags();
   const { balance, records, source, loadingRecords, isCurrentPeriod, goToPrev, goToNext, goToCurrent, editPunch, removePunch, addPunch, addGpPunch } = useSidePanelData();
+  // Ao abrir/focar o painel, pede detecção → pontoState atualiza → ofensiva
+  // conta na hora (build Senior). No manual já é ao vivo (no-op).
+  useLivePunchDetection();
 
   useEffect(() => {
     chrome.storage.local.get('sidePanelTab').then((data) => {
-      if (data.sidePanelTab === 'timesheet' || data.sidePanelTab === 'ponto') {
+      if (data.sidePanelTab === 'timesheet' || data.sidePanelTab === 'ponto' || data.sidePanelTab === 'conquistas') {
         setActiveTab(data.sidePanelTab);
         chrome.storage.local.remove('sidePanelTab');
       }
@@ -109,6 +115,10 @@ export function SidePanelApp() {
       )}
 
       {activeTab === 'timesheet' && showTimesheet && <TimesheetPanel />}
+
+      {activeTab === 'conquistas' && ENABLE_ACHIEVEMENTS && <AchievementsPanel />}
+
+      {ENABLE_ACHIEVEMENTS && <AchievementCelebration />}
     </div>
   );
 }

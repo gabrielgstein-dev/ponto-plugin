@@ -11,6 +11,10 @@ import { vi, beforeEach } from 'vitest'
 export const mockStorageGet = vi.fn().mockResolvedValue({})
 export const mockStorageSet = vi.fn().mockResolvedValue(undefined)
 export const mockStorageRemove = vi.fn().mockResolvedValue(undefined)
+// storage.sync (backup que sobrevive a reinstalar o plugin)
+export const mockSyncGet = vi.fn().mockResolvedValue({})
+export const mockSyncSet = vi.fn().mockResolvedValue(undefined)
+export const mockSyncRemove = vi.fn().mockResolvedValue(undefined)
 
 /**
  * Helper: enfileira uma leitura "pontoSettings" antes da leitura real do handler.
@@ -92,6 +96,11 @@ const chromeMock = {
       set: mockStorageSet,
       remove: mockStorageRemove,
       onChanged: localChangedListener,
+    },
+    sync: {
+      get: mockSyncGet,
+      set: mockSyncSet,
+      remove: mockSyncRemove,
     },
     onChanged: {
       addListener: vi.fn((fn: StorageListener) => _storageListeners.push(fn)),
@@ -178,6 +187,11 @@ beforeEach(() => {
   mockStorageGet.mockResolvedValue({})
   mockStorageSet.mockResolvedValue(undefined)
   mockStorageRemove.mockResolvedValue(undefined)
+  mockSyncGet.mockReset()
+  mockSyncGet.mockResolvedValue({})
+  mockSyncSet.mockReset()
+  mockSyncSet.mockResolvedValue(undefined)
+  mockSyncRemove.mockResolvedValue(undefined)
   mockCookiesGetAll.mockResolvedValue([])
   mockScriptingExecuteScript.mockResolvedValue([{ result: null }])
   mockTabsQuery.mockResolvedValue([])

@@ -1,3 +1,7 @@
+import { ENABLE_ACHIEVEMENTS } from '../domain/build-flags';
+import { createInitialState } from '../domain/achievements/engine';
+import { restoreAchievementsFromSync } from './achievements-store';
+
 /**
  * Inicialização DEFENSIVA do storage no `chrome.runtime.onInstalled`.
  *
@@ -23,6 +27,30 @@ export async function initializeStorageIfNeeded(): Promise<void> {
   if (Object.keys(updates).length > 0) {
     await chrome.storage.local.set(updates);
   }
+}
+
+/**
+ * Inicializa a chave `achievements` na primeira vez (idempotente, só quando
+ * `=== undefined`). Separada de initializeStorageIfNeeded pra não interferir
+ * na inicialização crítica de pontoSettings. Gated por ENABLE_ACHIEVEMENTS.
+ */
+export async function initializeAchievementsIfNeeded(): Promise<void> {
+  if (!ENABLE_ACHIEVEMENTS) return;
+  const result = await chrome.storage.local.get(['achievements']);
+  if (result.achievements === undefined) {
+    await chrome.storage.local.set({ achievements: createInitialState() });
+  }
+}
+
+/**
+ * Após o seed, mescla o backup do sync no local — é o que faz a ofensiva e as
+ * conquistas SOBREVIVEREM a remover+reinstalar o plugin (o local é apagado na
+ * desinstalação; o sync fica na conta Google). Rodar depois de
+ * initializeAchievementsIfNeeded (evita corrida de write no seed).
+ */
+export async function restoreAchievementsIfEnabled(): Promise<void> {
+  if (!ENABLE_ACHIEVEMENTS) return;
+  await restoreAchievementsFromSync();
 }
 
 /**

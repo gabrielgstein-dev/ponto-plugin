@@ -12,6 +12,7 @@ vi.mock('../../../lib/domain/build-flags', () => ({
   ENABLE_NOTIFICATIONS: true,
   ENABLE_YESTERDAY: false,
   ENABLE_WIDGET: false,
+  ENABLE_ACHIEVEMENTS: false,
   DEBUG: false,
   APP_NAME: 'TestApp',
   ACTIVE_COMPANY: 'meta',

@@ -34,7 +34,7 @@ export async function openSettingsSidePanel(): Promise<void> {
   await chrome.sidePanel.open({ windowId: win.id });
 }
 
-export async function openMainSidePanel(targetTab?: 'ponto' | 'timesheet'): Promise<void> {
+export async function openMainSidePanel(targetTab?: 'ponto' | 'timesheet' | 'conquistas'): Promise<void> {
   if (targetTab) {
     await chrome.storage.local.set({ sidePanelTab: targetTab });
   }
@@ -50,7 +50,7 @@ export function navigateToSettings(): void {
   window.location.href = chrome.runtime.getURL(SETTINGS_PATH);
 }
 
-export async function navigateToMain(targetTab?: 'ponto' | 'timesheet'): Promise<void> {
+export async function navigateToMain(targetTab?: 'ponto' | 'timesheet' | 'conquistas'): Promise<void> {
   if (targetTab) {
     await chrome.storage.local.set({ sidePanelTab: targetTab });
   }

@@ -15,7 +15,8 @@ import { StatusBanner } from './components/StatusBanner';
 import { NextAction } from './components/NextAction';
 import { PunchButton } from './components/PunchButton';
 import { SettingsButton } from './components/SettingsButton';
-import { ENABLE_SENIOR_PUNCH_BUTTON, ENABLE_MANUAL_PUNCH, ENABLE_SENIOR_INTEGRATION, ENABLE_META_TIMESHEET, ENABLE_YESTERDAY, APP_NAME } from '../domain/build-flags';
+import { ENABLE_SENIOR_PUNCH_BUTTON, ENABLE_MANUAL_PUNCH, ENABLE_SENIOR_INTEGRATION, ENABLE_META_TIMESHEET, ENABLE_YESTERDAY, ENABLE_ACHIEVEMENTS, APP_NAME } from '../domain/build-flags';
+import { AchievementCelebration } from './components/achievements/AchievementCelebration';
 import { useYesterdayPunches } from './hooks/useYesterdayPunches';
 import { useManualPunch } from './hooks/useManualPunch';
 import { Toast } from './components/Toast';
@@ -96,6 +97,7 @@ export function App() {
       <SettingsButton />
       <PopupVersion />
       <Toast message={toast} onDismiss={() => setToast(null)} />
+      {ENABLE_ACHIEVEMENTS && <AchievementCelebration />}
       {ENABLE_META_TIMESHEET && <OnboardingOverlay />}
     </div>
   );

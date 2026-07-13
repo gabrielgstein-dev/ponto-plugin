@@ -27,6 +27,7 @@ vi.mock('../../../lib/domain/build-flags', () => ({
   },
   ENABLE_NOTIFICATIONS: true,
   ENABLE_META_TIMESHEET: false,
+  ENABLE_ACHIEVEMENTS: false,
   DEBUG: false,
   ACTIVE_COMPANY: 'manual',
   ENABLE_WIDGET: false,

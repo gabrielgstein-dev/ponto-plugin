@@ -1,4 +1,5 @@
-import { ENABLE_SENIOR_INTEGRATION, ENABLE_NOTIFICATIONS } from '../domain/build-flags';
+import { ENABLE_SENIOR_INTEGRATION, ENABLE_NOTIFICATIONS, ENABLE_ACHIEVEMENTS } from '../domain/build-flags';
+import { onDailyRollover } from './achievements-triggers';
 import { resetTsScheduled } from './schedule-ts-notifications';
 import { scheduleNotifications } from './schedule-notifications';
 import { applySettings, resetNotifScheduled } from './state';
@@ -45,6 +46,9 @@ function isStaleAlarm(scheduledTime: number): boolean {
 }
 
 export async function handleDailyReset(): Promise<void> {
+  // Gamificação: avalia faltas da véspera e fechamento de período (fire-and-forget).
+  if (ENABLE_ACHIEVEMENTS) onDailyRollover(new Date()).catch(() => {});
+
   const alarms = await chrome.alarms.getAll();
   for (const a of alarms) {
     if (
