@@ -8,18 +8,13 @@ import {
   mockWindowsRemove,
   mockAlarmsCreate,
   mockAlarmsClear,
-  mockNotificationsCreate,
   mockActionSetBadgeText,
 } from '../setup/chrome-mock';
 import {
   openInsiXPopup,
   markInsiXResponded,
-  snoozeInsiXReminder,
-  handleInsiXSnoozeAlarm,
-  handleInsiXDailyNotify,
-  scheduleInsiXAfternoonAlarm,
+  dismissInsiXReminder,
   INSI_X_SNOOZE_ALARM,
-  INSI_X_NOTIFY_ALARM,
 } from '../../lib/application/insi-x-reminder-manager';
 import { getIsoWeekKey } from '../../lib/domain/insi-x-status';
 
@@ -98,6 +93,29 @@ describe('openInsiXPopup', () => {
   });
 });
 
+describe('openInsiXPopup — no máximo 1 vez por dia', () => {
+  it('grava o dia em que abriu', async () => {
+    storageWith({ pontoSettings: { insiXReminder: true }, insiXState: null });
+    vi.setSystemTime(wed);
+    await openInsiXPopup('morning');
+    expect(mockStorageSet).toHaveBeenCalledWith({ insiXShownDate: wed.toDateString() });
+  });
+
+  it('não abre de novo no mesmo dia, mesmo com a janela já fechada', async () => {
+    storageWith({ pontoSettings: { insiXReminder: true }, insiXState: null, insiXShownDate: wed.toDateString() });
+    vi.setSystemTime(wed);
+    await openInsiXPopup('morning');
+    expect(mockWindowsCreate).not.toHaveBeenCalled();
+  });
+
+  it('abre na quarta mesmo tendo aberto na terça', async () => {
+    storageWith({ pontoSettings: { insiXReminder: true }, insiXState: null, insiXShownDate: tue.toDateString() });
+    vi.setSystemTime(wed);
+    await openInsiXPopup('morning');
+    expect(mockWindowsCreate).toHaveBeenCalled();
+  });
+});
+
 describe('markInsiXResponded', () => {
   it('persiste weekKey, cancela snooze e fecha janela', async () => {
     storageWith({ insiXPopupWindowId: 42 });
@@ -116,81 +134,18 @@ describe('markInsiXResponded', () => {
   });
 });
 
-describe('snoozeInsiXReminder', () => {
-  it('agenda alarm insi_x_snooze daqui 30 min', async () => {
+// Um lembrete por dia: "Agora não" fecha a janela e NÃO agenda outra (antes reabria a cada 30 min).
+describe('dismissInsiXReminder', () => {
+  it('fecha a janela sem agendar nenhum alarme', async () => {
     storageWith({ insiXPopupWindowId: 55 });
-    await snoozeInsiXReminder();
-    expect(mockAlarmsClear).toHaveBeenCalledWith(INSI_X_SNOOZE_ALARM);
-    expect(mockAlarmsCreate).toHaveBeenCalledWith(INSI_X_SNOOZE_ALARM, { delayInMinutes: 30 });
+    await dismissInsiXReminder();
     expect(mockWindowsRemove).toHaveBeenCalledWith(55);
-  });
-});
-
-describe('handleInsiXSnoozeAlarm', () => {
-  it('reabre popup quando ainda elegível', async () => {
-    storageWith({
-      pontoSettings: { insiXReminder: true },
-      insiXState: null,
-      insiXPopupWindowId: undefined,
-    });
-    vi.setSystemTime(wed);
-    await handleInsiXSnoozeAlarm();
-    expect(mockWindowsCreate).toHaveBeenCalled();
-  });
-
-  it('não faz nada se já respondeu entre o snooze e agora', async () => {
-    storageWith({
-      pontoSettings: { insiXReminder: true },
-      insiXState: { lastRespondedWeekKey: getIsoWeekKey(wed), lastRespondedAt: Date.now() },
-    });
-    vi.setSystemTime(wed);
-    await handleInsiXSnoozeAlarm();
-    expect(mockWindowsCreate).not.toHaveBeenCalled();
-  });
-});
-
-describe('handleInsiXDailyNotify', () => {
-  it('dispara notification OS-level + popup quando elegível', async () => {
-    storageWith({
-      pontoSettings: { insiXReminder: true },
-      insiXState: null,
-      insiXPopupWindowId: undefined,
-    });
-    vi.setSystemTime(wed);
-    await handleInsiXDailyNotify();
-    expect(mockNotificationsCreate).toHaveBeenCalled();
-    expect(mockWindowsCreate).toHaveBeenCalled();
-  });
-
-  it('nada acontece se já respondeu', async () => {
-    storageWith({
-      pontoSettings: { insiXReminder: true },
-      insiXState: { lastRespondedWeekKey: getIsoWeekKey(wed), lastRespondedAt: Date.now() },
-    });
-    vi.setSystemTime(wed);
-    await handleInsiXDailyNotify();
-    expect(mockNotificationsCreate).not.toHaveBeenCalled();
-    expect(mockWindowsCreate).not.toHaveBeenCalled();
-  });
-});
-
-describe('scheduleInsiXAfternoonAlarm', () => {
-  it('agenda alarm pras 16h da quarta', async () => {
-    const morning = new Date(2026, 4, 20, 9, 0, 0);
-    await scheduleInsiXAfternoonAlarm(morning);
-    const expectedTarget = new Date(2026, 4, 20, 16, 0, 0).getTime();
-    expect(mockAlarmsClear).toHaveBeenCalledWith(INSI_X_NOTIFY_ALARM);
-    expect(mockAlarmsCreate).toHaveBeenCalledWith(INSI_X_NOTIFY_ALARM, { when: expectedTarget });
-  });
-
-  it('não agenda se já passou das 16h', async () => {
-    const evening = new Date(2026, 4, 20, 17, 0, 0);
-    await scheduleInsiXAfternoonAlarm(evening);
     expect(mockAlarmsCreate).not.toHaveBeenCalled();
   });
 
-  it('não agenda em outros dias', async () => {
-    await scheduleInsiXAfternoonAlarm(tue);
-    expect(mockAlarmsCreate).not.toHaveBeenCalled();
+  it('cancela um adiar de 30 min que tenha ficado de versão antiga', async () => {
+    storageWith({ insiXPopupWindowId: undefined });
+    await dismissInsiXReminder();
+    expect(mockAlarmsClear).toHaveBeenCalledWith(INSI_X_SNOOZE_ALARM);
   });
 });
