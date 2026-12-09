@@ -106,6 +106,7 @@ object AutoPunch {
             return // sem rede: o alarme de 15 min tenta de novo
         }
 
+        InsiX.maybeNotify(ctx, punches)
         val next = nextToday(ctx, punches) ?: return setAlarm(ctx, tomorrowEarly())
         val now = nowMin()
         val slot = Schedule.SLOTS[next.slot]
@@ -174,6 +175,7 @@ object AutoPunch {
     /** Alarme e boot caem aqui. goAsync: a rede não pode rodar na main thread. */
     class Receiver : BroadcastReceiver() {
         override fun onReceive(ctx: Context, intent: Intent) {
+            if (intent.action == InsiX.ACTION_DONE) return InsiX.markResponded(ctx)
             val pending = goAsync()
             thread {
                 try { tick(ctx.applicationContext) } catch (_: Exception) {} finally { pending.finish() }

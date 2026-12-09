@@ -136,6 +136,7 @@ class MainActivity : Activity() {
             runCatching { AutoPunch.tick(applicationContext) }
             val r = runCatching { SeniorApi.todayPunches(t) }
             val next = r.getOrNull()?.let { AutoPunch.nextToday(this, it) }
+            r.getOrNull()?.let { InsiX.maybeNotify(this, it) } // cobre a automática desligada
             runOnUiThread {
                 punches = r.getOrNull()
                 today.text = r.fold({ list ->

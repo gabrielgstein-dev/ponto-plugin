@@ -22,6 +22,12 @@ Liga no switch da tela (seg a sex). Um alarme por vez, para a próxima batida:
 
 Não sabe de feriado nem férias: desligue o switch nesses dias.
 
+## Lembrete Insi X
+
+Notificação **sem som**, no máximo 1 vez por dia, na terça (prévia) e na quarta, depois da 1ª batida
+do dia, enquanto a semana não foi respondida. Tocar abre a pesquisa; "Já respondi" silencia até a
+semana seguinte. É conferido nos alarmes da batida automática e ao abrir o app.
+
 ## Build
 
 ```sh
