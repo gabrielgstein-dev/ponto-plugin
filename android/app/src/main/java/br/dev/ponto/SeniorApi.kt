@@ -31,14 +31,40 @@ object SeniorApi {
         data class Fail(val logs: List<String>) : Result()
     }
 
+    class UnauthorizedException : IOException("401")
+
+    private const val PUNCHES_URL = "$BASE/hcm/pontomobile/queries/clockingEventByActiveUserQuery"
+
+    /**
+     * Batidas de hoje no servidor, em minutos, ordenadas. Qualquer origem (app, web, plugin),
+     * em tempo real (ver docs/mobile-sync.md). pageSize é STRING e pageInfo fica dentro de filter.
+     */
+    fun todayPunches(token: String, today: String = java.time.LocalDate.now().toString()): List<Int> {
+        val body = """{"filter":{"activePlatformUser":true,"pageInfo":{"page":0,"pageSize":"50"},""" +
+            """"nameSearch":"","sort":{"field":null,"order":"ASC"}}}"""
+        val r = post(PUNCHES_URL, token, body)
+        if (r.code == 401) throw UnauthorizedException()
+        if (r.code !in 200..299) throw IOException("batidas: HTTP ${r.code}")
+        return parsePunches(r.body, today)
+    }
+
+    fun parsePunches(json: String, today: String): List<Int> {
+        val arr = JSONObject(json).optJSONArray("result") ?: return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            val e = arr.optJSONObject(i) ?: return@mapNotNull null
+            if (e.optString("dateEvent") != today) null else Schedule.toMin(e.optString("timeEvent"))
+        }.sorted()
+    }
+
     private class Resp(val code: Int, val body: String)
 
     private fun post(url: String, token: String, body: String): Resp {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
             c.requestMethod = "POST"
-            c.connectTimeout = 15_000
-            c.readTimeout = 30_000
+            // Curto: a batida automática roda num BroadcastReceiver (goAsync), que tem ~60s.
+            c.connectTimeout = 8_000
+            c.readTimeout = 15_000
             c.doOutput = true
             c.setRequestProperty("Authorization", "bearer $token")
             c.setRequestProperty("Content-Type", "application/json")
