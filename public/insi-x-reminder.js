@@ -69,30 +69,6 @@ if (ctx === 'tuesday_preview') {
   });
 }
 
-if (new Date().getDay() === 3) {
-  chrome.storage.local.get('pontoSettings', (data) => {
-    const settings = data.pontoSettings || {};
-    if (settings.soundEnabled === false) return;
-    const src = chrome.runtime.getURL('sounds/insix-reminder.mp3');
-    const audio = new Audio(src);
-    const maxVol = Math.max(0, Math.min(1, settings.soundVolume ?? 0.7));
-    audio.volume = maxVol;
-    const past17 = new Date().getHours() >= 17;
-    if (past17) {
-      audio.loop = true;
-    } else {
-      const FADE_DURATION = 1.5;
-      audio.addEventListener('timeupdate', () => {
-        const remaining = audio.duration - audio.currentTime;
-        if (remaining < FADE_DURATION) {
-          audio.volume = Math.max(0, maxVol * (remaining / FADE_DURATION));
-        }
-      });
-    }
-    audio.play().catch(() => {});
-  });
-}
-
 function safeSend(msg) {
   try {
     chrome.runtime.sendMessage(msg, () => { void chrome.runtime.lastError; });

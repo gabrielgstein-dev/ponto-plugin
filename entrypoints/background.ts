@@ -29,10 +29,7 @@ import { initializeStorageIfNeeded, migrateInsiXStorageKeys } from '../lib/appli
 import {
   openInsiXPopup,
   markInsiXResponded,
-  snoozeInsiXReminder,
-  handleInsiXSnoozeAlarm,
-  handleInsiXDailyNotify,
-  scheduleInsiXAfternoonAlarm,
+  dismissInsiXReminder,
   INSI_X_SNOOZE_ALARM,
   INSI_X_NOTIFY_ALARM,
 } from '../lib/application/insi-x-reminder-manager';
@@ -195,7 +192,7 @@ export default defineBackground(() => {
         if (data.pontoSettings?.insiXReminder === false) return;
         const now = new Date();
         if (hasRespondedThisWeek(data.insiXState as InsiXState | null, now)) return;
-        markInsiXResponded(now).then(() => resumeSaidaAfterInsiX()).catch(() => {});
+        markInsiXResponded(now).catch(() => {});
       });
     }
   });
@@ -472,10 +469,8 @@ export default defineBackground(() => {
     }
     if (message.type === 'INSI_X_SNOOZE') {
       (async () => {
-        await snoozeInsiXReminder();
-        // Não bloqueia o ponto de saída — dispara o punch reminder normal
-        // do slot 'saida' se houver gate pendente.
-        await resumeSaidaAfterInsiX();
+        // "Agora não": fecha sem agendar outra janela (um lembrete por dia).
+        await dismissInsiXReminder();
         sendResponse({ ok: true });
       })();
       return true;
@@ -531,8 +526,8 @@ export default defineBackground(() => {
       })();
       return;
     }
-    if (alarm.name === INSI_X_SNOOZE_ALARM) { handleInsiXSnoozeAlarm().catch(() => {}); return; }
-    if (alarm.name === INSI_X_NOTIFY_ALARM) { handleInsiXDailyNotify().catch(() => {}); return; }
+    // Alarmes do Insi X de versões antigas (adiar 30 min, 16h de quarta): disparam uma última vez e são ignorados.
+    if (alarm.name === INSI_X_SNOOZE_ALARM || alarm.name === INSI_X_NOTIFY_ALARM) return;
     if (alarm.name === 'tsNotifCheck') {
       // BUG 1: alarm dedicado pra checar timesheet pendente — lê só o cache,
       // independente de sync/token. Se o usuário tem entries pendentes,
@@ -546,7 +541,7 @@ export default defineBackground(() => {
       return;
     }
     if (alarm.name.startsWith('punch_popup_')) {
-      maybeInterceptSaidaForInsiX(alarm.name, alarm.scheduledTime).catch(() => {});
+      handlePunchPopupAlarm(alarm.name, alarm.scheduledTime).catch(() => {});
       return;
     }
     if (alarm.name.startsWith('reminder_')) { handleReminderAlarm(alarm.name, alarm.scheduledTime); return; }
@@ -571,15 +566,6 @@ export default defineBackground(() => {
         }
         if (data.insiXPopupWindowId === windowId) {
           chrome.storage.local.remove(['insiXPopupWindowId', 'insiXPopupContext']);
-          const now = new Date();
-          const isWed = now.getDay() === 3;
-          const past17 = now.getHours() >= 17;
-          const enabled = data.pontoSettings?.insiXReminder !== false;
-          const pending = !hasRespondedThisWeek(data.insiXState as InsiXState | null, now);
-          if (isWed && past17 && enabled && pending) {
-            debugLog('Insi X: popup fechado após 17h sem resposta — reabrindo');
-            setTimeout(() => openInsiXPopup('afternoon_notif').catch(() => {}), 2000);
-          }
         }
     });
   });
@@ -613,38 +599,6 @@ export default defineBackground(() => {
     await chrome.tabs.create({ url: COMPANY_PUNCH_URL, active: true });
   }
 
-  const INSI_X_GATE_SAIDA_KEY = 'insiXGateSaidaExpectedTime';
-
-  async function maybeInterceptSaidaForInsiX(alarmName: string, scheduledTime: number): Promise<void> {
-    if (alarmName !== 'punch_popup_saida') {
-      await handlePunchPopupAlarm(alarmName, scheduledTime);
-      return;
-    }
-    const now = new Date();
-    const data = await chrome.storage.local.get(['pontoSettings', 'insiXState', `alarm_time_${alarmName}`]);
-    const isWed = now.getDay() === 3;
-    const enabled = data.pontoSettings?.insiXReminder !== false;
-    const pending = !hasRespondedThisWeek(data.insiXState as InsiXState | null, now);
-    if (!isWed || !enabled || !pending) {
-      await handlePunchPopupAlarm(alarmName, scheduledTime);
-      return;
-    }
-    // Gate: salva expectedTime, abre insi-x popup ('exit_gate'). O punch
-    // popup de saída só dispara depois que o user responder/snoozar.
-    const expectedTime = (data[`alarm_time_${alarmName}`] as string) || '';
-    await chrome.storage.local.set({ [INSI_X_GATE_SAIDA_KEY]: expectedTime });
-    await openInsiXPopup('exit_gate');
-  }
-
-  async function resumeSaidaAfterInsiX(): Promise<void> {
-    const data = await chrome.storage.local.get(INSI_X_GATE_SAIDA_KEY);
-    const expectedTime = data[INSI_X_GATE_SAIDA_KEY] as string | undefined;
-    if (!expectedTime) return;
-    await chrome.storage.local.remove(INSI_X_GATE_SAIDA_KEY);
-    await chrome.storage.local.set({ alarm_time_punch_popup_saida: expectedTime });
-    chrome.alarms.create('punch_popup_saida', { when: Date.now() + 1000 });
-  }
-
   async function maybeTriggerInsiXOnEntrada(): Promise<void> {
     const now = new Date();
     const day = now.getDay();
@@ -658,7 +612,6 @@ export default defineBackground(() => {
     }
     await openInsiXPopup('morning');
     await refreshInsiXBadge(now);
-    await scheduleInsiXAfternoonAlarm(now);
   }
 
   function resetAllCaches() {
@@ -693,7 +646,7 @@ export default defineBackground(() => {
           resolveReminder(slot).catch(() => {});
         }
       });
-      // Camada 3: 1ª batida do dia na quarta dispara popup Insi X (uma vez)
+      // Insi X: o único lembrete do dia — 1ª batida da quarta (e a prévia de terça)
       if (!oldState?.entrada && newState?.entrada) {
         maybeTriggerInsiXOnEntrada().catch(() => {});
       }
@@ -757,5 +710,4 @@ export default defineBackground(() => {
   }).catch(() => {});
 
   refreshInsiXBadge().catch(() => {});
-  scheduleInsiXAfternoonAlarm().catch(() => {});
 });
